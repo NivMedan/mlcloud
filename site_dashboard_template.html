@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MentorLearn Analytics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--accent:#00c8ff;--accent2:#F9423A;--blue:#0a84ff;--bg:#f0f4f9;--bg2:#e4ecf5;--card:#fff;--border:#d0dbe8;--text:#111827;--text2:#374151;--text-muted:#6b7280;--header:#0b1829;--shadow:0 2px 16px rgba(0,94,184,.08);--shadow-lg:0 8px 40px rgba(0,94,184,.13);--green:#10b981;--red:#ef4444;--gold:#f59e0b;--grid:#e5eaf2;}
+[data-theme=dark]{--bg:#0b1120;--bg2:#111827;--card:#151f2e;--border:#1e2d44;--text:#f0f6ff;--text2:#d1e0f0;--text-muted:#8ca0bc;--shadow:0 2px 20px rgba(0,0,0,.4);--shadow-lg:0 8px 40px rgba(0,0,0,.5);--grid:#1e2d44;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Roboto',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background .3s,color .3s;}
+.hdr{background:var(--header);color:#fff;padding:0 28px;display:flex;align-items:center;justify-content:space-between;height:64px;position:sticky;top:0;z-index:200;border-bottom:1px solid rgba(0,200,255,.12);box-shadow:0 4px 32px rgba(0,0,0,.4);}
+.hdr-l{display:flex;align-items:center;gap:18px;}
+.sus-logo{height:22px;filter:brightness(0) invert(1);}
+.hdr-div{width:1px;height:28px;background:rgba(255,255,255,.2);}
+.hdr-title{font-size:15px;font-weight:700;}
+.hdr-sub{font-size:11px;color:var(--accent);font-weight:400;letter-spacing:.8px;text-transform:uppercase;}
+.hdr-r{display:flex;align-items:center;gap:14px;}
+.rdates{font-size:12px;color:rgba(255,255,255,.5);}
+.hbtn{display:flex;align-items:center;gap:7px;padding:7px 14px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:500;font-family:'Roboto',sans-serif;border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.85);background:rgba(255,255,255,.07);transition:all .2s;white-space:nowrap;}
+.hbtn:hover{background:rgba(0,200,255,.15);border-color:rgba(0,200,255,.5);color:#fff;}
+.hbtn svg{width:14px;height:14px;flex-shrink:0;}
+#fileInput{display:none;}
+.dsbadge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;background:rgba(0,200,255,.12);color:var(--accent);border:1px solid rgba(0,200,255,.25);}
+.dsbadge.xl{background:rgba(16,185,129,.1);color:var(--green);border-color:rgba(16,185,129,.3);}
+.dm-wrap{display:flex;align-items:center;gap:8px;}
+.dm-icon{font-size:14px;opacity:.7;}
+.dm-tog{width:38px;height:21px;border-radius:11px;cursor:pointer;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);position:relative;transition:background .3s;flex-shrink:0;}
+.dm-tog.on{background:rgba(0,200,255,.45);border-color:var(--accent);}
+.dm-thumb{position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#fff;transition:transform .25s;box-shadow:0 1px 4px rgba(0,0,0,.3);}
+.dm-tog.on .dm-thumb{transform:translateX(17px);}
+.lov{position:fixed;inset:0;background:rgba(11,24,41,.85);z-index:2000;display:none;align-items:center;justify-content:center;flex-direction:column;gap:20px;backdrop-filter:blur(8px);}
+.lov.show{display:flex;}
+.lsp{width:52px;height:52px;border:4px solid rgba(0,200,255,.2);border-top-color:#00c8ff;border-radius:50%;animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.ltxt{color:#fff;font-size:15px;font-weight:500;}
+.mov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1000;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);}
+.modal{background:var(--card);border-radius:18px;padding:36px;width:440px;box-shadow:0 24px 80px rgba(0,0,0,.35);border:1px solid var(--border);}
+.modal h2{font-size:20px;font-weight:700;color:var(--accent);margin-bottom:8px;}
+.modal p{font-size:14px;color:var(--text-muted);margin-bottom:24px;}
+.modal input{width:100%;padding:12px 16px;border:2px solid var(--border);border-radius:10px;font-size:15px;font-family:'Roboto',sans-serif;outline:none;margin-bottom:16px;transition:border-color .2s;background:var(--bg2);color:var(--text);}
+.modal input:focus{border-color:var(--accent);}
+.modal-btn{width:100%;padding:12px;background:linear-gradient(135deg,#0a84ff,#00c8ff);color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:600;font-family:'Roboto',sans-serif;cursor:pointer;}
+.no-data-msg{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:300px;gap:16px;color:var(--text-muted);}
+.no-data-msg .nd-ico{font-size:48px;opacity:.4;}
+.no-data-msg .nd-txt{font-size:15px;font-weight:500;}
+.no-data-msg .nd-sub{font-size:13px;opacity:.7;}
+.main{padding:22px 28px;max-width:1700px;margin:0 auto;}
+.cbar{background:var(--card);border-radius:14px;padding:14px 20px;border:1px solid var(--border);box-shadow:var(--shadow);margin-bottom:20px;display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;}
+.fg{display:flex;flex-direction:column;gap:5px;}
+.fl{font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.8px;}
+select,input[type=text],input[type=date]{background:var(--bg2);border:1.5px solid var(--border);color:var(--text);padding:7px 11px;border-radius:8px;font-size:13px;font-family:'Roboto',sans-serif;outline:none;transition:border-color .2s;}
+select:focus,input:focus{border-color:var(--accent);}
+select{min-width:160px;}
+input[type=text]{min-width:160px;}
+input[type=date]{min-width:130px;}
+.qbtns{display:flex;gap:6px;flex-wrap:wrap;}
+.qbtn{padding:6px 12px;border-radius:7px;font-size:12px;font-weight:500;cursor:pointer;border:1.5px solid var(--border);background:var(--bg2);color:var(--text-muted);font-family:'Roboto',sans-serif;transition:all .18s;}
+.qbtn:hover,.qbtn.active{border-color:var(--accent);color:var(--accent);}
+.qbtn.active{background:var(--accent);color:#0b1120;font-weight:700;}
+.tbtns{display:flex;gap:6px;flex-wrap:wrap;}
+.tbtn{padding:5px 13px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid var(--border);background:var(--bg2);color:var(--text-muted);font-family:'Roboto',sans-serif;transition:all .18s;}
+.tbtn.a-all{background:#1e293b;border-color:#1e293b;color:#fff;}
+.tbtn.a-std{background:#0a84ff;border-color:#0a84ff;color:#fff;}
+.tbtn.a-cst{background:#8b5cf6;border-color:#8b5cf6;color:#fff;}
+.tbtn.a-mod{background:#10b981;border-color:#10b981;color:#fff;}
+[data-theme=dark] .tbtn.a-all{background:#f0f6ff;color:#0b1120;}
+.csep{width:1px;background:var(--border);align-self:stretch;margin:0 4px;}
+.slider-wrap{display:flex;flex-direction:column;gap:5px;}
+.slider-row{display:flex;align-items:center;gap:8px;}
+input[type=range]{-webkit-appearance:none;width:120px;height:4px;border-radius:2px;background:var(--border);outline:none;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--accent);cursor:pointer;}
+.slider-val{font-size:12px;font-weight:600;color:var(--accent);min-width:55px;}
+.tog-grp{display:flex;align-items:center;gap:9px;}
+.tog-sw{position:relative;width:38px;height:21px;cursor:pointer;}
+.tog-sw input{opacity:0;width:0;height:0;}
+.tog-track{position:absolute;inset:0;background:var(--border);border-radius:11px;transition:.25s;}
+.tog-sw input:checked+.tog-track{background:var(--accent);}
+.tog-thumb{position:absolute;height:15px;width:15px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.25s;box-shadow:0 1px 4px rgba(0,0,0,.25);}
+.tog-sw input:checked~.tog-thumb{transform:translateX(17px);}
+.tog-lbl{font-size:12px;color:var(--text-muted);}
+.kgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:20px;}
+.kcard{background:var(--card);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow);border:1px solid var(--border);position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s;}
+.kcard:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg);}
+.kcard::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;}
+.kcard:nth-child(1)::after{background:var(--blue);}
+.kcard:nth-child(2)::after{background:var(--accent);}
+.kcard:nth-child(3)::after{background:var(--green);}
+.kcard:nth-child(4)::after{background:var(--gold);}
+.kcard:nth-child(5)::after{background:#8b5cf6;}
+.kcard:nth-child(6)::after{background:var(--accent2);}
+.kico{font-size:22px;margin-bottom:6px;}
+.kval{font-size:28px;font-weight:700;letter-spacing:-.5px;}
+.klbl{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.7px;font-weight:500;margin-top:2px;}
+.ktrend{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:600;padding:2px 7px;border-radius:12px;margin-top:5px;}
+.ktrend.up{background:rgba(16,185,129,.12);color:var(--green);}
+.ktrend.dn{background:rgba(239,68,68,.1);color:var(--red);}
+.ktrend.flat{background:rgba(107,114,128,.1);color:var(--text-muted);}
+.ktrend.hide{display:none;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-bottom:18px;}
+.sp2{grid-column:span 2;}
+.cc{background:var(--card);border-radius:14px;padding:20px 22px;box-shadow:var(--shadow);border:1px solid var(--border);}
+.ct{font-size:13px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.ct::before{content:'';display:block;width:3px;height:16px;border-radius:2px;background:var(--accent);}
+.ct-r{margin-left:auto;font-size:11px;font-weight:400;text-transform:none;letter-spacing:0;color:var(--text-muted);}
+.cwrap{position:relative;}
+.pbar{display:flex;align-items:center;gap:16px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);flex-wrap:wrap;}
+.pstat{display:flex;flex-direction:column;gap:2px;}
+.pstat-l{font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.6px;}
+.pstat-v{font-size:18px;font-weight:700;}
+.pstat-v span{font-size:12px;font-weight:500;}
+.pvs{font-size:20px;color:var(--border);font-weight:300;}
+.pdelta{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:700;padding:4px 10px;border-radius:10px;}
+.pdelta.up{background:rgba(16,185,129,.12);color:var(--green);}
+.pdelta.dn{background:rgba(239,68,68,.1);color:var(--red);}
+.pdelta.flat{background:rgba(107,114,128,.1);color:var(--text-muted);}
+.lrow{display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--border);}
+.lrow:last-child{border-bottom:none;}
+.lrank{width:28px;height:28px;border-radius:50%;background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--text-muted);flex-shrink:0;}
+.lrank.r1{background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#fff;}
+.lrank.r2{background:linear-gradient(135deg,#94a3b8,#cbd5e1);color:#fff;}
+.lrank.r3{background:linear-gradient(135deg,#b45309,#d97706);color:#fff;}
+.lname{font-size:14px;font-weight:500;flex:1;}
+.lstat{font-size:12px;color:var(--text-muted);text-align:right;}
+.lstat strong{font-size:15px;color:var(--text);display:block;}
+.prow{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--border);}
+.prow:last-child{border-bottom:none;}
+.pname{font-size:13px;color:var(--text2);width:200px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pbwrap{flex:1;background:var(--bg2);border-radius:4px;height:8px;overflow:hidden;}
+.pbfill{height:100%;background:linear-gradient(90deg,#0a84ff,#00c8ff);border-radius:4px;transition:width .6s ease;}
+.pbfill.g{background:linear-gradient(90deg,#10b981,#34d399);}
+.pbfill.p{background:linear-gradient(90deg,#8b5cf6,#a78bfa);}
+.pbfill.gold{background:linear-gradient(90deg,#f59e0b,#fbbf24);}
+.pval{font-size:13px;font-weight:600;width:48px;text-align:right;}
+.twrap{overflow-x:auto;max-height:380px;overflow-y:auto;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{background:var(--bg2);color:var(--text-muted);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;padding:10px 12px;text-align:left;border-bottom:2px solid var(--border);position:sticky;top:0;z-index:1;}
+td{padding:9px 12px;border-bottom:1px solid var(--border);color:var(--text2);}
+tr:hover td{background:var(--bg2);}
+.badge{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700;}
+.b-yes{background:rgba(16,185,129,.12);color:var(--green);}
+.b-no{background:rgba(239,68,68,.1);color:var(--red);}
+.b-std{background:rgba(10,132,255,.1);color:#0a84ff;font-size:10px;}
+.b-cst{background:rgba(139,92,246,.1);color:#8b5cf6;font-size:10px;}
+.b-mod{background:rgba(16,185,129,.1);color:#10b981;font-size:10px;}
+/* SIMULATOR TABLE */
+.sim-tbl-wrap{overflow-x:auto;}
+.sim-tbl{width:100%;border-collapse:collapse;font-size:13px;}
+.sim-tbl th{background:var(--bg2);color:var(--text-muted);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;padding:10px 12px;text-align:right;border-bottom:2px solid var(--border);position:sticky;top:0;}
+.sim-tbl th:first-child{text-align:left;}
+.sim-tbl td{padding:9px 12px;border-bottom:1px solid var(--border);text-align:right;color:var(--text2);}
+.sim-tbl td:first-child{text-align:left;font-weight:500;color:var(--text);}
+.sim-tbl tr:hover td{background:var(--bg2);}
+.sim-tbl .sim-bar-cell{width:120px;}
+.sim-mini-bar{height:6px;border-radius:3px;background:linear-gradient(90deg,#0a84ff,#00c8ff);display:inline-block;vertical-align:middle;}
+.sim-tbl tfoot td{font-weight:700;color:var(--text);border-top:2px solid var(--border);border-bottom:none;background:var(--bg2);}
+.expanel{background:var(--card);border-radius:14px;padding:20px 24px;border:1px solid var(--border);box-shadow:var(--shadow);margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;}
+.exinfo .ext{font-size:13px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;display:flex;align-items:center;gap:8px;}
+.exinfo .ext::before{content:'';display:block;width:3px;height:16px;border-radius:2px;background:var(--gold);}
+.exinfo .exd{font-size:12px;color:var(--text-muted);margin-top:4px;}
+.exbtns{display:flex;gap:10px;flex-wrap:wrap;}
+.exbtn{display:flex;align-items:center;gap:7px;padding:9px 18px;border-radius:9px;cursor:pointer;font-size:13px;font-weight:600;font-family:'Roboto',sans-serif;border:none;transition:all .2s;}
+.exbtn.sum{background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#0b1120;}
+.exbtn.tbl{background:linear-gradient(135deg,#0a84ff,#00c8ff);color:#fff;}
+.exbtn:hover{opacity:.9;transform:translateY(-1px);}
+.exbtn svg{width:14px;height:14px;}
+@media(max-width:1200px){.kgrid{grid-template-columns:repeat(3,1fr);}.g3{grid-template-columns:1fr 1fr;}}
+@media(max-width:768px){.kgrid{grid-template-columns:repeat(2,1fr);}.g2,.g3{grid-template-columns:1fr;}.sp2{grid-column:span 1;}}
+</style>
+</head>
+<body>
+<div class="lov" id="lov"><div class="lsp"></div><div class="ltxt" id="ltxt">Loading…</div></div>
+
+<!-- Institution name modal -->
+<div class="mov" id="imod" style="display:none">
+  <div class="modal">
+    <h2>Institution Name</h2>
+    <p>Enter the name of the institution to display in the dashboard header and exports.</p>
+    <input type="text" id="iinput" placeholder="e.g. Einstein Brazil" onkeydown="if(event.key==='Enter')confirmInst()">
+    <button class="modal-btn" onclick="confirmInst()">Confirm</button>
+  </div>
+</div>
+
+<header class="hdr">
+  <div class="hdr-l">
+    <img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4NCjwhLS0gR2VuZXJhdG9yOiBBZG9iZSBJbGx1c3RyYXRvciAyNi4wLjMsIFNWRyBFeHBvcnQgUGx1Zy1JbiAuIFNWRyBWZXJzaW9uOiA2LjAwIEJ1aWxkIDApICAtLT4NCjxzdmcgdmVyc2lvbj0iMS4xIiBpZD0iU1VTX0xvZ28iIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHg9IjBweCIgeT0iMHB4Ig0KCSB2aWV3Qm94PSIwIDAgMTg1IDI4IiBzdHlsZT0iZW5hYmxlLWJhY2tncm91bmQ6bmV3IDAgMCAxODUgMjg7IiB4bWw6c3BhY2U9InByZXNlcnZlIj4NCjxzdHlsZSB0eXBlPSJ0ZXh0L2NzcyI+DQoJLnN0MHtmaWxsOiNGOTQyM0E7fQ0KPC9zdHlsZT4NCjxnPg0KCTxwYXRoIGQ9Ik01LjksNy44Yy0xLjEtMC4xLTIsMC44LTIuMSwxLjlsMCwwLjJjMCwxLjIsMC42LDEuNywyLjMsMi4yYzEuMiwwLjQsMi40LDAuOCwzLjYsMS40YzEuNCwwLjcsMi4zLDIuMiwyLjIsMy44DQoJCWMwLDIuOC0yLjIsNS4xLTYsNS4xYy0zLjMsMC01LjMtMS42LTUuOS00LjdsMi45LTAuNmMwLjEsMS42LDEuNCwyLjksMywyLjhsMC4xLDBjMS43LDAsMi41LTEsMi41LTIuMWMwLTEtMC43LTEuOC0yLjEtMi4yDQoJCWMtMS4xLTAuMy0yLjEtMC43LTMuMS0xLjFjLTEuNy0wLjYtMi44LTIuMy0yLjgtNC4xYzAtMi44LDIuMy01LDUuMS01YzAuMSwwLDAuMiwwLDAuMywwYzIuNi0wLjIsNC44LDEuNiw1LjMsNC4ybC0yLjYsMC43DQoJCUM4LjEsOC43LDcuMiw3LjgsNS45LDcuOCIvPg0KCTxwYXRoIGQ9Ik0yMi41LDE5LjZjLTEuMSwyLjMtMi40LDIuOC00LjEsMi44Yy0yLjMsMC00LjEtMS00LjEtNS40VjUuOGgzLjR2MTAuOWMwLDIuNSwwLjYsMywxLjksM2MyLDAsMi43LTEuNSwyLjctNS40VjUuOGgzLjRWMjINCgkJaC0zLjFMMjIuNSwxOS42eiIvPg0KCTxwYXRoIGQ9Ik0yOS41LDUuOGgzdjMuNmMwLjktMi43LDIuMi00LDQtNGMwLjIsMCwwLjQsMCwwLjYsMC4xVjljLTAuMiwwLTAuNCwwLTAuNywwYy0yLjIsMC0zLjYsMS43LTMuNiw0LjdWMjJoLTMuNFY1Ljh6Ii8+DQoJPHBhdGggZD0iTTUwLjQsNS41Yy0xLDAtMS41LDAuNC0xLjgsMS44YzAuOCwxLDEuMywyLjIsMS4zLDMuNWMwLDIuOS0yLjEsNS4yLTUuNyw1LjJjLTAuNywwLTEuNC0wLjEtMi0wLjMNCgkJYy0wLjgsMC40LTEuMiwwLjgtMS4yLDEuNGMwLDEuMiwxLjEsMS4zLDIuOCwxLjRjNSwwLjIsNy43LDAuNiw3LjcsNC40YzAsMy4zLTIuNSw1LTcuNCw1Yy00LjEsMC02LjYtMS40LTYuNi00LjENCgkJYy0wLjEtMS41LDAuOS0yLjgsMi40LTMuMWMtMS4xLTAuNS0xLjgtMS41LTEuOC0yLjdjMC0xLjQsMC45LTIuNSwyLjQtMy4yYy0xLjQtMC45LTIuMi0yLjUtMi4xLTQuMWMwLTMuMywyLjMtNS40LDUuNy01LjQNCgkJYzEuMSwwLDIuMSwwLjIsMy4xLDAuN2MwLjQtMi40LDEuNC0zLDMtM2MwLjMsMCwwLjcsMCwxLDAuMXYyLjVDNTAuOSw1LjYsNTAuNiw1LjUsNTAuNCw1LjUgTTQwLjQsMjMuNGMwLDEuNSwxLDIuMywzLjksMi4zDQoJCWMyLjYsMCwzLjktMC44LDMuOS0yLjJjMC0xLjItMC44LTEuOC0yLjItMS45Yy0xLjUtMC4xLTIuOC0wLjItNC4xLTAuMkM0MSwyMS42LDQwLjQsMjIuNSw0MC40LDIzLjQgTTQ2LjQsMTAuOA0KCQljMC0xLjgtMC43LTMuMi0yLjItMy4yYy0xLjUsMC0yLjQsMS4xLTIuNCwzLjJjMCwyLjEsMC45LDMuMSwyLjMsMy4xQzQ1LjUsMTMuOSw0Ni40LDEyLjcsNDYuNCwxMC44Ii8+DQoJPHJlY3QgeD0iNTMuMSIgeT0iNS44IiB3aWR0aD0iMy40IiBoZWlnaHQ9IjE2LjIiLz4NCgk8cGF0aCBkPSJNNjUuNywyMi40Yy00LDAtNi4xLTMtNi4xLTguNWMwLTUuNSwyLjItOC42LDYuNC04LjZjMi45LDAsNS4yLDEuNSw1LjcsNS45bC0zLjIsMC4zQzY4LjEsOC45LDY3LjQsOCw2Niw4DQoJCWMtMiwwLTIuOSwxLjUtMi45LDYuMmMwLDMuOSwxLDUuNCwyLjksNS40YzEuNCwwLDIuMy0xLDIuNC0zLjVsMy4yLDAuM0M3MS4yLDIwLjcsNjkuMiwyMi40LDY1LjcsMjIuNCIvPg0KCTxwYXRoIGQ9Ik04Mi4yLDE5LjNjLTEuMiwyLjQtMi43LDMuMS00LjYsMy4xYy0yLjQsMC4xLTQuNC0xLjctNC42LTRjMC0wLjIsMC0wLjQsMC0wLjZjLTAuMS0xLjcsMC43LTMuMywyLTQuNA0KCQljMS44LTEsMy44LTEuNSw1LjktMS40aDAuOXYtMC45YzAtMi0wLjYtMy4zLTIuNC0zLjNjLTEuNCwwLTIuMywwLjgtMi42LDIuNUw3My42LDEwYzAuNS0zLjEsMy00LjYsNi4xLTQuNg0KCQljMS42LTAuMSwzLjEsMC41LDQuMiwxLjVjMC45LDAuOSwxLjMsMi4yLDEuMyw0LjJ2Ni44YzAsMS40LDAsMi44LDAuMyw0LjJoLTMuMUM4Mi4yLDIxLjEsODIuMSwyMC4yLDgyLjIsMTkuMyBNODEuMiwxNA0KCQljLTIuNiwwLTQuNywwLjYtNC43LDMuNWMwLDEuNiwwLjcsMi40LDIuMiwyLjRjMS42LDAsMy4yLTEuOCwzLjItNC45di0xQzgxLjgsMTQuMSw4MS41LDE0LDgxLjIsMTQiLz4NCgk8cmVjdCB4PSI4OSIgeT0iMCIgd2lkdGg9IjMuNCIgaGVpZ2h0PSIyMiIvPg0KCTxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik0xMDAuNyw3LjhjLTEuMS0wLjEtMiwwLjgtMi4xLDEuOWwwLDAuMmMwLDEuMiwwLjYsMS43LDIuMywyLjJjMS4yLDAuNCwyLjQsMC44LDMuNiwxLjQNCgkJYzEuNCwwLjcsMi4zLDIuMiwyLjIsMy44YzAsMi44LTIuMiw1LjEtNiw1LjFjLTMuMywwLTUuMy0xLjYtNS45LTQuN2wyLjktMC42YzAuMSwxLjYsMS40LDIuOSwzLDIuOGwwLjEsMGMxLjcsMCwyLjUtMSwyLjUtMi4xDQoJCWMwLTEtMC43LTEuOC0yLjEtMi4yYy0xLjEtMC4zLTIuMS0wLjctMy4xLTEuMWMtMS43LTAuNi0yLjgtMi4zLTIuOC00LjFjMC0yLjgsMi4zLTUsNS4xLTVjMC4xLDAsMC4yLDAsMC4zLDANCgkJYzIuNi0wLjIsNC44LDEuNiw1LjMsNC4ybC0yLjYsMC43QzEwMyw4LjcsMTAyLDcuOCwxMDAuNyw3LjgiLz4NCgk8cGF0aCBjbGFzcz0ic3QwIiBkPSJNMTE0LjUsMjIuNGMtNC4xLDAtNi4xLTMtNi4xLTguNWMwLTUuNSwyLjItOC42LDYuNC04LjZjMi45LDAsNS4yLDEuNSw1LjcsNS45bC0zLjIsMC4zDQoJCWMtMC4zLTIuNi0xLTMuNS0yLjQtMy41Yy0yLDAtMi45LDEuNS0yLjksNi4yYzAsMy45LDEsNS40LDIuOSw1LjRjMS40LDAsMi4zLTEsMi40LTMuNWwzLjIsMC4zQzEyMCwyMC43LDExOCwyMi40LDExNC41LDIyLjQiLz4NCgk8cGF0aCBjbGFzcz0ic3QwIiBkPSJNMTIyLjcsNS44aDMuNFYyMmgtMy40VjUuOHogTTEyNS40LDBoLTIuMWwtMSwxLjhsMSwxLjhoMi4xbDEtMS44TDEyNS40LDB6Ii8+DQoJPHBhdGggY2xhc3M9InN0MCIgZD0iTTEzMi42LDE0LjZjMCwzLjksMS4yLDUuMiwzLjEsNS4yYzEuNSwwLDIuNC0wLjgsMi45LTNsMywwLjRjLTAuOCwzLjQtMi44LDUuMS02LDUuMWMtNC4xLDAtNi41LTMtNi41LTguMw0KCQljMC01LjUsMi41LTguOCw2LjUtOC44YzMuNiwwLDYuMSwyLjcsNi4xLDguNHYwLjZoLTkuMlYxNC42eiBNMTM1LjYsNy44Yy0xLjYsMC0yLjYsMS4zLTIuOSw0LjNoNS43di0wLjMNCgkJQzEzOC40LDguOSwxMzcuMSw3LjgsMTM1LjYsNy44Ii8+DQoJPHBhdGggY2xhc3M9InN0MCIgZD0iTTE1Mi41LDEwLjhjMC0yLjEtMC42LTIuOC0xLjktMi44Yy0xLjcsMC0yLjYsMS4yLTIuNiw0LjZWMjJoLTMuNFY1LjhoMy4xdjIuNWMwLjUtMS44LDIuMi0zLDQtMi45DQoJCWMzLjEsMCw0LjIsMiw0LjIsNS4xVjIyaC0zLjRWMTAuOHoiLz4NCgk8cGF0aCBjbGFzcz0ic3QwIiBkPSJNMTY1LDIyLjRjLTQuMSwwLTYuMS0zLTYuMS04LjVjMC01LjUsMi4yLTguNiw2LjQtOC42YzIuOSwwLDUuMiwxLjUsNS43LDUuOWwtMy4yLDAuM2MtMC4zLTIuNi0xLTMuNS0yLjQtMy41DQoJCWMtMiwwLTIuOSwxLjUtMi45LDYuMmMwLDMuOSwxLDUuNCwyLjksNS40YzEuNCwwLDIuMy0xLDIuNC0zLjVsMy4yLDAuM0MxNzAuNSwyMC43LDE2OC41LDIyLjQsMTY1LDIyLjQiLz4NCgk8cGF0aCBjbGFzcz0ic3QwIiBkPSJNMTc1LjgsMTQuNmMwLDMuOSwxLjIsNS4yLDMuMSw1LjJjMS41LDAsMi40LTAuOCwyLjktM2wzLDAuNGMtMC44LDMuNC0yLjgsNS4xLTYsNS4xYy00LjEsMC02LjUtMy02LjUtOC4zDQoJCWMwLTUuNSwyLjUtOC44LDYuNS04LjhjMy42LDAsNi4xLDIuNyw2LjEsOC40djAuNmgtOS4yVjE0LjZ6IE0xNzguOCw3LjhjLTEuNiwwLTIuNiwxLjMtMi45LDQuM2g1Ljd2LTAuMw0KCQlDMTgxLjYsOC45LDE4MC4zLDcuOCwxNzguOCw3LjgiLz4NCgk8cG9seWdvbiBjbGFzcz0ic3QwIiBwb2ludHM9IjU1LjgsMCA1My43LDAgNTIuNywxLjggNTMuNywzLjYgNTUuOCwzLjYgNTYuOCwxLjggCSIvPg0KPC9nPg0KPC9zdmc+DQo=" class="sus-logo" alt="Surgical Science">
+    <div class="hdr-div"></div>
+    <div>
+      <div class="hdr-title" id="hdrTitle">—</div>
+      <div class="hdr-sub">MentorLearn Analytics</div>
+    </div>
+  </div>
+  <div class="hdr-r">
+    <span class="rdates" id="rdates">Upload a file to begin</span>
+    <span id="dsbadge" class="dsbadge" style="display:none">🗄️ Database</span>
+    <button class="hbtn" onclick="document.getElementById('fileInput').click()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Upload File
+    </button>
+    <input type="file" id="fileInput" accept=".json,.xlsx,.xls" onchange="handleUpload(event)">
+    <div class="dm-wrap">
+      <span class="dm-icon" id="dmico">🌙</span>
+      <div class="dm-tog" id="dmtog" onclick="toggleDark()"><div class="dm-thumb"></div></div>
+    </div>
+  </div>
+</header>
+
+<main class="main">
+
+<!-- No-data state -->
+<div class="no-data-msg" id="noDataMsg">
+  <div class="nd-ico">📊</div>
+  <div class="nd-txt">No data loaded</div>
+  <div class="nd-sub">Upload a .json or .xlsx file using the button above</div>
+</div>
+
+<!-- Dashboard content (hidden until data loaded) -->
+<div id="dashContent" style="display:none">
+
+<div class="cbar">
+  <div class="fg">
+    <span class="fl">Course Type</span>
+    <div class="tbtns">
+      <button class="tbtn a-all"  data-t="all"      onclick="setType(this,'all')">All</button>
+      <button class="tbtn"        data-t="standard" onclick="setType(this,'standard')">📘 Standard</button>
+      <button class="tbtn"        data-t="custom"   onclick="setType(this,'custom')">🔧 Custom</button>
+      <button class="tbtn"        data-t="module"   onclick="setType(this,'module')">🧩 Module Library</button>
+    </div>
+  </div>
+  <div class="csep"></div>
+  <div class="fg"><span class="fl">Group</span><select id="fGroup" onchange="applyFilters()"><option value="">All Groups</option></select></div>
+  <div class="fg"><span class="fl">Course</span><select id="fCourse" onchange="applyFilters()"><option value="">All Courses</option></select></div>
+  <div class="fg"><span class="fl">Module</span><select id="fModule" onchange="applyFilters()"><option value="">All Modules</option></select></div>
+  <div class="fg"><span class="fl">Simulator</span><select id="fSim" onchange="applyFilters()"><option value="">All Simulators</option></select></div>
+  <div class="fg"><span class="fl">Trainee</span><input type="text" id="fName" placeholder="Search name…" oninput="applyFilters()"></div>
+  <div class="csep"></div>
+  <div class="fg">
+    <span class="fl">Time Range</span>
+    <div class="qbtns">
+      <button class="qbtn" data-q="all"     onclick="setQuick(this,'all')">All</button>
+      <button class="qbtn" data-q="week"    onclick="setQuick(this,'week')">Week</button>
+      <button class="qbtn active" data-q="month" onclick="setQuick(this,'month')">Month</button>
+      <button class="qbtn" data-q="quarter" onclick="setQuick(this,'quarter')">Quarter</button>
+      <button class="qbtn" data-q="year"    onclick="setQuick(this,'year')">Year</button>
+      <button class="qbtn" data-q="custom"  onclick="setQuick(this,'custom')">Custom</button>
+    </div>
+  </div>
+  <div class="fg" id="cdates" style="display:none">
+    <span class="fl">From / To</span>
+    <div style="display:flex;gap:8px;align-items:center">
+      <input type="date" id="dFrom" onchange="applyFilters()">
+      <span style="color:var(--text-muted);font-size:13px">–</span>
+      <input type="date" id="dTo" onchange="applyFilters()">
+    </div>
+  </div>
+  <div class="csep"></div>
+  <div class="fg">
+    <span class="fl">Min Duration</span>
+    <div class="slider-row">
+      <input type="range" id="minDur" min="0" max="10" step="0.5" value="0" oninput="updateDurSlider()">
+      <span class="slider-val" id="durVal">Off</span>
+    </div>
+  </div>
+  <div class="fg">
+    <span class="fl">Min Score</span>
+    <div class="slider-row">
+      <input type="range" id="minScore" min="0" max="100" step="5" value="0" oninput="updateScoreSlider()">
+      <span class="slider-val" id="scoreVal">Off</span>
+    </div>
+  </div>
+  <div class="fg" id="adminWrap" style="display:none">
+    <span class="fl">Admin Sessions</span>
+    <div class="tog-grp">
+      <label class="tog-sw"><input type="checkbox" id="showAdmin" onchange="applyFilters()"><div class="tog-track"></div><div class="tog-thumb"></div></label>
+      <span class="tog-lbl" id="adminLbl">Hidden</span>
+    </div>
+  </div>
+</div>
+
+<div class="kgrid">
+  <div class="kcard"><div class="kico">👥</div><div class="kval" id="kT">–</div><div class="klbl">Trainees</div><div class="ktrend hide" id="trT"></div></div>
+  <div class="kcard"><div class="kico">📋</div><div class="kval" id="kS">–</div><div class="klbl">Sessions</div><div class="ktrend hide" id="trS"></div></div>
+  <div class="kcard"><div class="kico">⏱️</div><div class="kval" id="kH">–</div><div class="klbl">Training Hours</div><div class="ktrend hide" id="trH"></div></div>
+  <div class="kcard"><div class="kico">🎯</div><div class="kval" id="kP">–</div><div class="klbl">Proficiency Rate</div><div class="ktrend hide" id="trP"></div></div>
+  <div class="kcard"><div class="kico">📊</div><div class="kval" id="kA">–</div><div class="klbl">Avg Score</div><div class="ktrend hide" id="trA"></div></div>
+  <div class="kcard"><div class="kico">📚</div><div class="kval" id="kC">–</div><div class="klbl" id="kClbl">Courses</div><div class="ktrend hide" id="trC"></div></div>
+</div>
+
+<div class="g2" style="grid-template-columns:2fr 1fr;margin-bottom:18px">
+  <div class="cc">
+    <div class="ct">Sessions Over Time <span class="ct-r" id="tlsub"></span></div>
+    <div class="cwrap" style="height:200px"><canvas id="chTL"></canvas></div>
+    <div class="pbar" id="pbar" style="display:none">
+      <div class="pstat"><div class="pstat-l" id="pcurL">Current</div><div class="pstat-v" id="pcurV">–</div></div>
+      <div class="pvs">vs</div>
+      <div class="pstat"><div class="pstat-l" id="pprvL">Previous</div><div class="pstat-v" id="pprvV">–</div></div>
+      <div class="pdelta flat" id="pdelta">–</div>
+      <div style="flex:1"></div>
+      <div class="pstat"><div class="pstat-l">Hours ↑/↓</div><div class="pstat-v" id="pHd">–</div></div>
+      <div class="pstat"><div class="pstat-l">Proficiency ↑/↓</div><div class="pstat-v" id="pPd">–</div></div>
+    </div>
+  </div>
+  <div class="cc"><div class="ct">Score Distribution</div><div class="cwrap" style="height:200px"><canvas id="chSD"></canvas></div></div>
+</div>
+
+<div class="g3" style="margin-bottom:18px">
+  <div class="cc sp2"><div class="ct">Sessions by Group</div><div class="cwrap" style="height:220px"><canvas id="chGrp"></canvas></div></div>
+  <div class="cc"><div class="ct">Top Trainees by Training Time</div><div id="leader"></div></div>
+</div>
+
+<div class="g2" style="margin-bottom:18px">
+  <div class="cc"><div class="ct">Sessions by Course</div><div id="courseBreak"></div></div>
+  <div class="cc"><div class="ct">Sessions by Module</div><div id="moduleBreak"></div></div>
+</div>
+
+<div class="g2" style="margin-bottom:18px">
+  <div class="cc"><div class="ct">Proficiency Rate by Course / Module</div><div id="profBreak"></div></div>
+  <div class="cc"><div class="ct">Sessions per Trainee (Top 20)</div><div class="cwrap" style="height:220px"><canvas id="chSPU"></canvas></div></div>
+</div>
+
+<div class="g2" style="margin-bottom:18px">
+  <div class="cc"><div class="ct">Top Tasks by Volume</div><div id="topTasks"></div></div>
+  <div class="cc"><div class="ct">Recent Sessions</div>
+    <div class="twrap"><table><thead><tr><th>Trainee</th><th>Type</th><th>Course</th><th>Module</th><th>Date</th><th>Duration</th><th>Score</th><th>Prof.</th></tr></thead><tbody id="recTbl"></tbody></table></div>
+  </div>
+</div>
+
+<!-- SIMULATOR COMPARISON TABLE -->
+<div class="cc" style="margin-bottom:18px">
+  <div class="ct">Usage by Simulator <span class="ct-r" id="simTblSub"></span></div>
+  <div class="sim-tbl-wrap">
+    <table class="sim-tbl" id="simTable">
+      <thead><tr>
+        <th style="text-align:left">Simulator</th>
+        <th>Sessions</th>
+        <th>Trainees</th>
+        <th>Training Hours</th>
+        <th>Avg Session (min)</th>
+        <th>Avg Score</th>
+        <th>Proficiency Rate</th>
+        <th>Courses Used</th>
+        <th class="sim-bar-cell">Share of Sessions</th>
+      </tr></thead>
+      <tbody id="simTblBody"></tbody>
+      <tfoot id="simTblFoot"></tfoot>
+    </table>
+  </div>
+</div>
+
+<div class="expanel">
+  <div class="exinfo"><div class="ext">Export Filtered Data</div><div class="exd" id="exdesc">–</div></div>
+  <div class="exbtns">
+    <button class="exbtn sum" onclick="exportSummary()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>Export Summary</button>
+    <button class="exbtn tbl" onclick="exportTable()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Export .xlsx</button>
+  </div>
+</div>
+
+</div><!-- /dashContent -->
+</main>
+
+<script>
+// ── DATA & STATE ─────────────────────────────────────────────
+let META={courses:[],modules:[],tasks:[],groups:[],simulators:[]};
+let ROWS=[],DATES=[],filtered=[],charts={};
+let institution='',quickMode='month',typeMode='all',minDurMin=0,minScoreVal=0;
+
+const F={SID:0,GRP:1,UID:2,NAME:3,CRS:4,MOD:5,TSK:6,DT:7,TMIN:8,TSTR:9,SCORE:10,PROF:11,TTYPE:12,CTYPE:13,SIM:14,ADM:15};
+// CTYPE: 0=ModLib,1=Standard,2=Custom  |  TTYPE: 0=ModLib,1=Course  |  PROF: 0=No,1=Yes
+
+function parseDate(s){
+  if(!s)return NaN;
+  const m=s.match(/^(\d{4})-(\d{2})-(\d{2})[\sT](\d{2}):(\d{2})/);
+  if(m)return new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5]).getTime();
+  return NaN;
+}
+const course=r=>META.courses[r[F.CRS]]||'';
+const module=r=>META.modules[r[F.MOD]]||'';
+const task=r=>META.tasks[r[F.TSK]]||'';
+const group=r=>META.groups[r[F.GRP]]||'';
+const sim=r=>META.simulators[r[F.SIM]]||'';
+const ctypeStr=r=>r[F.CTYPE]===0?'Module Library':r[F.CTYPE]===1?'Standard':'Custom';
+const ttypeStr=r=>r[F.TTYPE]===0?'Module Library':'Course';
+
+// ── INIT ─────────────────────────────────────────────────────
+function initData(meta,rows,instName){
+  META=meta; ROWS=rows;
+  DATES=ROWS.map(r=>parseDate(r[F.DT]));
+  if(instName){
+    institution=instName;
+    document.getElementById('hdrTitle').textContent=instName;
+  }
+  document.getElementById('adminWrap').style.display=ROWS.some(r=>r[F.ADM])?'block':'none';
+  document.getElementById('noDataMsg').style.display='none';
+  document.getElementById('dashContent').style.display='block';
+  document.getElementById('dsbadge').style.display='inline-flex';
+  populateFilters();
+  updateRdates();
+  setQuick(document.querySelector('.qbtn[data-q="month"]'),'month');
+}
+
+function toggleDark(){
+  const d=document.body.getAttribute('data-theme')==='dark';
+  document.body.setAttribute('data-theme',d?'':'dark');
+  document.getElementById('dmtog').classList.toggle('on',!d);
+  document.getElementById('dmico').textContent=d?'🌙':'☀️';
+  setTimeout(()=>{renderTL();renderSD();renderGrp();renderSPU();},60);
+}
+
+function updateRdates(){
+  const ts=DATES.filter(d=>!isNaN(d));if(!ts.length)return;
+  const fmt=t=>new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  document.getElementById('rdates').textContent=fmt(Math.min(...ts))+' – '+fmt(Math.max(...ts));
+}
+
+// ── SLIDERS ──────────────────────────────────────────────────
+function updateDurSlider(){
+  minDurMin=parseFloat(document.getElementById('minDur').value);
+  document.getElementById('durVal').textContent=minDurMin===0?'Off':minDurMin+'min';
+  applyFilters();
+}
+function updateScoreSlider(){
+  minScoreVal=parseFloat(document.getElementById('minScore').value);
+  document.getElementById('scoreVal').textContent=minScoreVal===0?'Off':minScoreVal+'%';
+  applyFilters();
+}
+
+// ── FILTERS ──────────────────────────────────────────────────
+function setType(btn,mode){
+  document.querySelectorAll('.tbtn').forEach(b=>b.className='tbtn');
+  typeMode=mode;
+  const cls={all:'a-all',standard:'a-std',custom:'a-cst',module:'a-mod'};
+  btn.classList.add(cls[mode]);
+  populateFilters(); applyFilters();
+}
+
+function setQuick(btn,mode){
+  document.querySelectorAll('.qbtn').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  quickMode=mode;
+  const cd=document.getElementById('cdates');
+  const now=new Date(),iso=d=>d.toISOString().split('T')[0];
+  if(mode==='custom'){cd.style.display='flex';applyFilters();return;}
+  cd.style.display='none';
+  document.getElementById('dFrom').value='';document.getElementById('dTo').value='';
+  if(mode==='week'){const f=new Date(now);f.setDate(now.getDate()-7);document.getElementById('dFrom').value=iso(f);document.getElementById('dTo').value=iso(now);}
+  else if(mode==='month'){const f=new Date(now);f.setMonth(now.getMonth()-1);document.getElementById('dFrom').value=iso(f);document.getElementById('dTo').value=iso(now);}
+  else if(mode==='quarter'){const f=new Date(now);f.setMonth(now.getMonth()-3);document.getElementById('dFrom').value=iso(f);document.getElementById('dTo').value=iso(now);}
+  else if(mode==='year'){const f=new Date(now);f.setFullYear(now.getFullYear()-1);document.getElementById('dFrom').value=iso(f);document.getElementById('dTo').value=iso(now);}
+  applyFilters();
+}
+
+function populateFilters(){
+  const base=ROWS.filter(r=>{
+    if(typeMode==='standard')return r[F.CTYPE]===1;
+    if(typeMode==='custom')return r[F.CTYPE]===2;
+    if(typeMode==='module')return r[F.CTYPE]===0;
+    return true;
+  });
+  const uniq=arr=>[...new Set(arr)].filter(Boolean).sort();
+  const fill=(id,vals)=>{const s=document.getElementById(id);const cur=s.value;while(s.options.length>1)s.remove(1);vals.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;s.appendChild(o);});if(vals.includes(cur))s.value=cur;};
+  fill('fGroup',uniq(base.map(r=>group(r))));
+  const showCourse=typeMode!=='module';
+  document.getElementById('fCourse').closest('.fg').style.display=showCourse?'flex':'none';
+  if(showCourse)fill('fCourse',uniq(base.filter(r=>r[F.TTYPE]===1).map(r=>course(r))));
+  fill('fModule',uniq(base.map(r=>module(r))));
+  fill('fSim',uniq(base.map(r=>sim(r))));
+}
+
+function getFiltered(fromTs,toTs){
+  const grp=document.getElementById('fGroup').value;
+  const crs=document.getElementById('fCourse').value;
+  const mod=document.getElementById('fModule').value;
+  const simV=document.getElementById('fSim').value;
+  const name=document.getElementById('fName').value.trim().toLowerCase();
+  const showAdmin=document.getElementById('showAdmin').checked;
+  return ROWS.filter((r,i)=>{
+    if(!showAdmin&&r[F.ADM])return false;
+    if(typeMode==='standard'&&r[F.CTYPE]!==1)return false;
+    if(typeMode==='custom'&&r[F.CTYPE]!==2)return false;
+    if(typeMode==='module'&&r[F.CTYPE]!==0)return false;
+    if(grp&&group(r)!==grp)return false;
+    if(crs&&course(r)!==crs)return false;
+    if(mod&&module(r)!==mod)return false;
+    if(simV&&sim(r)!==simV)return false;
+    if(name&&!(r[F.NAME]||'').toLowerCase().includes(name))return false;
+    if(minDurMin>0&&(r[F.TMIN]||0)<minDurMin)return false;
+    if(minScoreVal>0&&(r[F.SCORE]==null||r[F.SCORE]<minScoreVal))return false;
+    if(fromTs!==null||toTs!==null){const ts=DATES[i];if(isNaN(ts))return false;if(fromTs!==null&&ts<fromTs)return false;if(toTs!==null&&ts>toTs)return false;}
+    return true;
+  });
+}
+
+function applyFilters(){
+  document.getElementById('adminLbl').textContent=document.getElementById('showAdmin').checked?'Shown':'Hidden';
+  const from=document.getElementById('dFrom').value,to=document.getElementById('dTo').value;
+  const fromTs=from?new Date(from).getTime():null;
+  const toTs=to?new Date(to+'T23:59:59').getTime():null;
+  filtered=getFiltered(fromTs,toTs);
+  let prev=null;
+  if(quickMode!=='all'&&quickMode!=='custom'&&fromTs!==null&&toTs!==null){
+    const dur=toTs-fromTs,pTo=fromTs-1,pFrom=pTo-dur;
+    prev=getFiltered(pFrom,pTo);
+  }
+  document.getElementById('kClbl').textContent=typeMode==='module'?'Modules':'Courses';
+  updateExDesc();
+  renderKPIs(prev);renderTL(prev);renderSD();renderGrp();renderLeader();
+  renderCourseBreak();renderModBreak();renderProfBreak();
+  renderSPU();renderTopTasks();renderRecent();renderSimTable();
+}
+
+// ── KPIs ─────────────────────────────────────────────────────
+function calcKPIs(rows){
+  const trainees=new Set(rows.map(r=>r[F.UID])).size;
+  const sessions=rows.length;
+  const hours=rows.reduce((s,r)=>s+(r[F.TMIN]||0),0)/60;
+  const scores=rows.filter(r=>r[F.SCORE]!=null).map(r=>r[F.SCORE]);
+  const avgScore=scores.length?scores.reduce((a,b)=>a+b,0)/scores.length:0;
+  const profRate=sessions?rows.filter(r=>r[F.PROF]===1).length/sessions*100:0;
+  const cnt=typeMode==='module'?new Set(rows.map(r=>r[F.MOD])).size:new Set(rows.filter(r=>r[F.TTYPE]===1).map(r=>r[F.CRS])).size;
+  return{trainees,sessions,hours,avgScore,profRate,cnt};
+}
+function trend(cur,prv,id){
+  const el=document.getElementById(id);if(prv==null){el.className='ktrend hide';return;}
+  const pct=prv===0?null:((cur-prv)/prv*100);
+  const d=pct==null?'flat':pct>1?'up':pct<-1?'dn':'flat';
+  el.className=`ktrend ${d}`;
+  el.textContent=pct==null?'New':`${d==='up'?'▲':d==='dn'?'▼':'–'} ${Math.abs(pct).toFixed(1)}%`;
+}
+function renderKPIs(prv){
+  const c=calcKPIs(filtered),p=prv?calcKPIs(prv):null;
+  document.getElementById('kT').textContent=c.trainees.toLocaleString();
+  document.getElementById('kS').textContent=c.sessions.toLocaleString();
+  document.getElementById('kH').textContent=Math.round(c.hours).toLocaleString()+'h';
+  document.getElementById('kP').textContent=c.profRate.toFixed(1)+'%';
+  document.getElementById('kA').textContent=c.avgScore.toFixed(1)+'%';
+  document.getElementById('kC').textContent=c.cnt;
+  trend(c.trainees,p?.trainees,'trT');trend(c.sessions,p?.sessions,'trS');
+  trend(c.hours,p?.hours,'trH');trend(c.profRate,p?.profRate,'trP');
+  trend(c.avgScore,p?.avgScore,'trA');trend(c.cnt,p?.cnt,'trC');
+}
+
+// ── CHARTS ───────────────────────────────────────────────────
+function gc(){const d=document.body.getAttribute('data-theme')==='dark';return{color:d?'#8ca0bc':'#6b7280',grid:d?'#1e2d44':'#e5eaf2'};}
+function dc(n){if(charts[n]){charts[n].destroy();charts[n]=null;}}
+function trunc(s,n){return s&&s.length>n?s.slice(0,n)+'…':(s||'');}
+
+function renderTL(prv){
+  dc('tl');
+  const byM={};
+  filtered.forEach(r=>{const i=ROWS.indexOf(r),d=DATES[i];if(isNaN(d))return;const dt=new Date(d),k=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0');byM[k]=(byM[k]||0)+1;});
+  const hasPrv=prv&&prv.length>0;
+  const c=gc(),ctx=document.getElementById('chTL').getContext('2d');
+  if(hasPrv){
+    const prvM={};
+    prv.forEach(r=>{const i=ROWS.indexOf(r),d=DATES[i];if(isNaN(d))return;const dt=new Date(d),k=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0');prvM[k]=(prvM[k]||0)+1;});
+    const curKeys=Object.keys(byM).sort(),prvKeys=Object.keys(prvM).sort();
+    const maxLen=Math.max(curKeys.length,prvKeys.length);
+    const labels=Array.from({length:maxLen},(_,i)=>{
+      const cl=curKeys[i]?new Date(curKeys[i]+'-01').toLocaleDateString('en-US',{month:'short',year:'2-digit'}):'';
+      const pl=prvKeys[i]?new Date(prvKeys[i]+'-01').toLocaleDateString('en-US',{month:'short',year:'2-digit'}):'';
+      return cl||pl;
+    });
+    charts.tl=new Chart(ctx,{type:'bar',data:{
+      labels,
+      datasets:[
+        {label:'Current period',data:curKeys.map(k=>byM[k]||0),backgroundColor:'rgba(0,200,255,0.75)',borderRadius:4},
+        {label:'Previous period',data:prvKeys.map(k=>prvM[k]||0),backgroundColor:'rgba(249,66,58,0.5)',borderRadius:4}
+      ]
+    },options:{plugins:{legend:{display:true,labels:{color:c.color,font:{family:'Roboto',size:11},boxWidth:12}}},responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true,grid:{color:c.grid},ticks:{color:c.color,font:{family:'Roboto',size:11}}},x:{grid:{display:false},ticks:{color:c.color,font:{family:'Roboto',size:10}}}}}});
+    // period bar
+    const cc=calcKPIs(filtered),pp=calcKPIs(prv);
+    const pct=pp.sessions===0?null:((cc.sessions-pp.sessions)/pp.sessions*100);
+    const hpct=pp.hours===0?null:((cc.hours-pp.hours)/pp.hours*100);
+    const pdiff=cc.profRate-pp.profRate;
+    document.getElementById('pbar').style.display='flex';
+    document.getElementById('pcurV').innerHTML=`${cc.sessions.toLocaleString()} <span>sessions</span>`;
+    document.getElementById('pprvV').innerHTML=`${pp.sessions.toLocaleString()} <span>sessions</span>`;
+    const d=pct==null?'flat':pct>1?'up':pct<-1?'dn':'flat';
+    const pd=document.getElementById('pdelta');pd.className=`pdelta ${d}`;pd.textContent=pct==null?'New':`${d==='up'?'▲':d==='dn'?'▼':'–'} ${Math.abs(pct).toFixed(1)}%`;
+    const hd=hpct==null?'flat':hpct>1?'up':hpct<-1?'dn':'flat';
+    document.getElementById('pHd').innerHTML=`<span style="color:var(--${hd==='up'?'green':hd==='dn'?'red':'text-muted'})">${hd==='up'?'▲':hd==='dn'?'▼':'–'} ${hpct==null?'New':Math.abs(hpct).toFixed(1)+'%'}</span>`;
+    const prd=pdiff>0.5?'up':pdiff<-0.5?'dn':'flat';
+    document.getElementById('pPd').innerHTML=`<span style="color:var(--${prd==='up'?'green':prd==='dn'?'red':'text-muted'})">${prd==='up'?'▲':prd==='dn'?'▼':'–'} ${Math.abs(pdiff).toFixed(1)}pp</span>`;
+    document.getElementById('tlsub').textContent='Current vs previous period';
+  } else {
+    document.getElementById('pbar').style.display='none';
+    document.getElementById('tlsub').textContent='';
+    const keys=Object.keys(byM).sort();
+    const grad=ctx.createLinearGradient(0,0,0,180);grad.addColorStop(0,'rgba(0,200,255,.28)');grad.addColorStop(1,'rgba(0,200,255,0)');
+    charts.tl=new Chart(ctx,{type:'line',data:{labels:keys.map(l=>{const[y,m]=l.split('-');return new Date(y,m-1).toLocaleDateString('en-US',{month:'short',year:'2-digit'});}),datasets:[{label:'Sessions',data:keys.map(k=>byM[k]||0),fill:true,backgroundColor:grad,borderColor:'#00c8ff',borderWidth:2.5,pointRadius:3,pointBackgroundColor:'#00c8ff',tension:0.4}]},options:{plugins:{legend:{display:false}},responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true,grid:{color:c.grid},ticks:{color:c.color,font:{family:'Roboto',size:11}}},x:{grid:{display:false},ticks:{color:c.color,font:{family:'Roboto',size:11}}}}}});
+  }
+}
+
+function renderSD(){
+  dc('sd');
+  const b={'0–20':0,'21–40':0,'41–60':0,'61–80':0,'81–100':0};
+  filtered.forEach(r=>{const s=r[F.SCORE];if(s==null)return;if(s<=20)b['0–20']++;else if(s<=40)b['21–40']++;else if(s<=60)b['41–60']++;else if(s<=80)b['61–80']++;else b['81–100']++;});
+  const c=gc();
+  charts.sd=new Chart(document.getElementById('chSD').getContext('2d'),{type:'bar',data:{labels:Object.keys(b),datasets:[{data:Object.values(b),backgroundColor:['#ef4444','#f97316','#eab308','#22d3ee','#0a84ff'],borderRadius:7,borderSkipped:false}]},options:{plugins:{legend:{display:false}},responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true,grid:{color:c.grid},ticks:{color:c.color,font:{family:'Roboto',size:11}}},x:{grid:{display:false},ticks:{color:c.color,font:{family:'Roboto',size:11}}}}}});
+}
+
+function renderGrp(){
+  dc('grp');
+  const byG={};filtered.forEach(r=>{const g=group(r)||'(No Group)';byG[g]=(byG[g]||0)+1;});
+  const sorted=Object.entries(byG).sort((a,b)=>b[1]-a[1]);
+  const pal=['#0a84ff','#00c8ff','#10b981','#f59e0b','#F9423A','#8b5cf6','#06b6d4','#84cc16','#f97316','#ec4899','#14b8a6','#a855f7'];
+  const c=gc();
+  charts.grp=new Chart(document.getElementById('chGrp').getContext('2d'),{type:'bar',data:{labels:sorted.map(e=>trunc(e[0],40)),datasets:[{data:sorted.map(e=>e[1]),backgroundColor:sorted.map((_,i)=>pal[i%pal.length]),borderRadius:5,borderSkipped:false}]},options:{indexAxis:'y',plugins:{legend:{display:false}},responsive:true,maintainAspectRatio:false,scales:{x:{beginAtZero:true,grid:{color:c.grid},ticks:{color:c.color,font:{family:'Roboto',size:11}}},y:{grid:{display:false},ticks:{color:c.color,font:{family:'Roboto',size:11}}}}}});
+}
+
+function renderLeader(){
+  const byU={};filtered.forEach(r=>{const k=r[F.UID];if(!byU[k])byU[k]={name:r[F.NAME],mins:0,n:0};byU[k].mins+=(r[F.TMIN]||0);byU[k].n++;});
+  const s=Object.values(byU).sort((a,b)=>b.mins-a.mins).slice(0,8);
+  const rc=['r1','r2','r3','','','','',''];
+  document.getElementById('leader').innerHTML=s.map((u,i)=>`<div class="lrow"><div class="lrank ${rc[i]}">${i+1}</div><div class="lname">${u.name||'?'}</div><div class="lstat"><strong>${(u.mins/60).toFixed(1)}h</strong>${u.n} sessions</div></div>`).join('');
+}
+
+function renderCourseBreak(){
+  const byC={};filtered.filter(r=>r[F.TTYPE]===1).forEach(r=>{const k=r[F.CRS];if(!byC[k])byC[k]={n:0,ct:r[F.CTYPE]};byC[k].n++;});
+  const sorted=Object.entries(byC).sort((a,b)=>b[1].n-a[1].n).slice(0,10);
+  const max=sorted.length?sorted[0][1].n:1;
+  document.getElementById('courseBreak').innerHTML=sorted.length?sorted.map(([idx,d])=>`<div class="prow"><div class="pname" title="${META.courses[idx]}">${trunc(META.courses[idx],26)}</div><div class="pbwrap"><div class="pbfill ${d.ct===2?'p':''}" style="width:${d.n/max*100}%"></div></div><div class="pval">${d.n.toLocaleString()}</div></div>`).join(''):'<div style="color:var(--text-muted);font-size:13px;padding:20px 0">No course sessions</div>';
+}
+
+function renderModBreak(){
+  const byM={};filtered.forEach(r=>{const k=r[F.MOD];if(!byM[k])byM[k]=0;byM[k]++;});
+  const sorted=Object.entries(byM).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  const max=sorted.length?sorted[0][1]:1;
+  document.getElementById('moduleBreak').innerHTML=sorted.map(([idx,cnt])=>`<div class="prow"><div class="pname" title="${META.modules[idx]}">${trunc(META.modules[idx],26)}</div><div class="pbwrap"><div class="pbfill g" style="width:${cnt/max*100}%"></div></div><div class="pval">${cnt.toLocaleString()}</div></div>`).join('');
+}
+
+function renderProfBreak(){
+  const byK={};
+  filtered.forEach(r=>{
+    const key=typeMode==='module'?r[F.MOD]:(r[F.TTYPE]===1?r[F.CRS]:r[F.MOD]);
+    if(!byK[key])byK[key]={t:0,p:0};
+    byK[key].t++;if(r[F.PROF]===1)byK[key].p++;
+  });
+  const getName=key=>{
+    if(typeMode==='module')return META.modules[key]||'';
+    const isCourse=filtered.some(r=>r[F.TTYPE]===1&&r[F.CRS]===+key);
+    return isCourse?META.courses[key]:META.modules[key]||'';
+  };
+  const sorted=Object.entries(byK).filter(e=>e[1].t>=3).map(e=>({idx:e[0],rate:e[1].p/e[1].t*100})).sort((a,b)=>b.rate-a.rate).slice(0,10);
+  document.getElementById('profBreak').innerHTML=sorted.map(e=>`<div class="prow"><div class="pname" title="${getName(e.idx)}">${trunc(getName(e.idx),26)}</div><div class="pbwrap"><div class="pbfill" style="width:${e.rate}%"></div></div><div class="pval">${e.rate.toFixed(0)}%</div></div>`).join('');
+}
+
+function renderSPU(){
+  dc('spu');
+  const byU={};filtered.forEach(r=>{const k=r[F.NAME]||String(r[F.UID]);byU[k]=(byU[k]||0)+1;});
+  const sorted=Object.entries(byU).sort((a,b)=>b[1]-a[1]).slice(0,20);
+  const c=gc();
+  charts.spu=new Chart(document.getElementById('chSPU').getContext('2d'),{type:'bar',data:{labels:sorted.map(e=>e[0]),datasets:[{data:sorted.map(e=>e[1]),backgroundColor:sorted.map((_,i)=>`hsl(${200+i*9},75%,${52+i}%)`),borderRadius:5,borderSkipped:false}]},options:{plugins:{legend:{display:false}},responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true,grid:{color:c.grid},ticks:{color:c.color,font:{family:'Roboto',size:11}}},x:{grid:{display:false},ticks:{color:c.color,font:{family:'Roboto',size:10},maxRotation:45}}}}});
+}
+
+function renderTopTasks(){
+  const byT={};filtered.forEach(r=>{const t=r[F.TSK];byT[t]=(byT[t]||0)+1;});
+  const sorted=Object.entries(byT).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  const max=sorted.length?sorted[0][1]:1;
+  document.getElementById('topTasks').innerHTML=sorted.map(([idx,cnt])=>`<div class="prow"><div class="pname" title="${META.tasks[idx]}">${trunc(META.tasks[idx],30)}</div><div class="pbwrap"><div class="pbfill" style="width:${cnt/max*100}%"></div></div><div class="pval">${cnt.toLocaleString()}</div></div>`).join('');
+}
+
+function renderRecent(){
+  const sorted=[...filtered].map((r,_)=>({r,ts:DATES[ROWS.indexOf(r)]})).sort((a,b)=>(isNaN(b.ts)?-1:b.ts)-(isNaN(a.ts)?-1:a.ts));
+  const tbadge=r=>r[F.CTYPE]===1?'<span class="badge b-std">Standard</span>':r[F.CTYPE]===2?'<span class="badge b-cst">Custom</span>':'<span class="badge b-mod">ModLib</span>';
+  document.getElementById('recTbl').innerHTML=sorted.slice(0,100).map(({r,ts})=>{
+    const d=isNaN(ts)?'':new Date(ts).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+    const sc=r[F.SCORE]!=null?r[F.SCORE].toFixed(1)+'%':'–';
+    const pr=r[F.PROF]===1?'<span class="badge b-yes">YES</span>':'<span class="badge b-no">NO</span>';
+    return `<tr><td>${r[F.NAME]||'–'}</td><td>${tbadge(r)}</td><td title="${course(r)}">${trunc(course(r),22)}</td><td title="${module(r)}">${trunc(module(r),20)}</td><td>${d}</td><td>${r[F.TSTR]||'–'}</td><td>${sc}</td><td>${pr}</td></tr>`;
+  }).join('');
+}
+
+// ── SIMULATOR TABLE ───────────────────────────────────────────
+function renderSimTable(){
+  const bySim={};
+  filtered.forEach(r=>{
+    const s=sim(r)||'Unknown';
+    if(!bySim[s])bySim[s]={n:0,tr:new Set(),mins:0,scores:[],prof:0,courses:new Set()};
+    bySim[s].n++;
+    bySim[s].tr.add(r[F.UID]);
+    bySim[s].mins+=(r[F.TMIN]||0);
+    if(r[F.SCORE]!=null)bySim[s].scores.push(r[F.SCORE]);
+    if(r[F.PROF]===1)bySim[s].prof++;
+    if(r[F.TTYPE]===1)bySim[s].courses.add(r[F.CRS]);
+  });
+  const total=filtered.length||1;
+  const sorted=Object.entries(bySim).sort((a,b)=>b[1].n-a[1].n);
+  const maxN=sorted.length?sorted[0][1].n:1;
+
+  document.getElementById('simTblSub').textContent=`${sorted.length} simulator${sorted.length!==1?'s':''}`;
+
+  document.getElementById('simTblBody').innerHTML=sorted.map(([name,d])=>{
+    const avgSc=d.scores.length?(d.scores.reduce((a,b)=>a+b,0)/d.scores.length).toFixed(1)+'%':'–';
+    const profR=d.n?(d.prof/d.n*100).toFixed(1)+'%':'–';
+    const avgMin=d.n?(d.mins/d.n).toFixed(1):'–';
+    const share=(d.n/total*100).toFixed(1);
+    const barW=Math.round(d.n/maxN*100);
+    const hrs=(d.mins/60).toFixed(1);
+    return `<tr>
+      <td>${name}</td>
+      <td>${d.n.toLocaleString()}</td>
+      <td>${d.tr.size.toLocaleString()}</td>
+      <td>${hrs}h</td>
+      <td>${avgMin}</td>
+      <td>${avgSc}</td>
+      <td>${profR}</td>
+      <td>${d.courses.size}</td>
+      <td class="sim-bar-cell"><span style="display:inline-flex;align-items:center;gap:6px;width:100%"><span class="sim-mini-bar" style="width:${barW}px;max-width:90px"></span><span style="font-size:11px;color:var(--text-muted)">${share}%</span></span></td>
+    </tr>`;
+  }).join('');
+
+  // Totals row
+  const totTrainees=new Set(filtered.map(r=>r[F.UID])).size;
+  const totHrs=(filtered.reduce((s,r)=>s+(r[F.TMIN]||0),0)/60).toFixed(1);
+  const totScores=filtered.filter(r=>r[F.SCORE]!=null).map(r=>r[F.SCORE]);
+  const totAvgSc=totScores.length?(totScores.reduce((a,b)=>a+b,0)/totScores.length).toFixed(1)+'%':'–';
+  const totProf=filtered.length?((filtered.filter(r=>r[F.PROF]===1).length/filtered.length)*100).toFixed(1)+'%':'–';
+  const totCrs=new Set(filtered.filter(r=>r[F.TTYPE]===1).map(r=>r[F.CRS])).size;
+  document.getElementById('simTblFoot').innerHTML=`<tr><td>TOTAL</td><td>${filtered.length.toLocaleString()}</td><td>${totTrainees.toLocaleString()}</td><td>${totHrs}h</td><td>–</td><td>${totAvgSc}</td><td>${totProf}</td><td>${totCrs}</td><td>100%</td></tr>`;
+}
+
+// ── EXPORT DESC ───────────────────────────────────────────────
+function updateExDesc(){
+  const parts=[`${filtered.length.toLocaleString()} sessions`];
+  const tl={all:'All types',standard:'Standard only',custom:'Custom only',module:'Module Library only'};
+  parts.push(tl[typeMode]);
+  if(minDurMin>0)parts.push(`≥${minDurMin}min`);
+  if(minScoreVal>0)parts.push(`score≥${minScoreVal}%`);
+  const g=document.getElementById('fGroup').value,c=document.getElementById('fCourse').value;
+  const m=document.getElementById('fModule').value,s=document.getElementById('fSim').value;
+  if(g)parts.push(`Group: ${g}`);if(c)parts.push(`Course: ${trunc(c,20)}`);if(m)parts.push(`Module: ${m}`);if(s)parts.push(`Sim: ${s}`);
+  const f=document.getElementById('dFrom').value,t=document.getElementById('dTo').value;
+  if(f||t)parts.push(`${f||'…'} → ${t||'…'}`);
+  document.getElementById('exdesc').textContent=parts.join(' · ');
+}
+
+// ── FILE UPLOAD ───────────────────────────────────────────────
+function handleUpload(e){
+  const file=e.target.files[0];if(!file)return;
+  window._pf=file;e.target.value='';
+  document.getElementById('iinput').value='';
+  document.getElementById('imod').style.display='flex';
+  setTimeout(()=>document.getElementById('iinput').focus(),100);
+}
+function confirmInst(){
+  const n=document.getElementById('iinput').value.trim();
+  if(!n){document.getElementById('iinput').style.borderColor='var(--red)';return;}
+  document.getElementById('imod').style.display='none';
+  const f=window._pf;
+  if(f.name.endsWith('.json'))loadJSONFile(f,n);else loadExcel(f,n);
+}
+function loadJSONFile(file,instName){
+  document.getElementById('lov').classList.add('show');
+  const r=new FileReader();
+  r.onload=e=>{
+    try{
+      const d=JSON.parse(e.target.result);
+      document.getElementById('dsbadge').textContent='🗄️ Database';
+      document.getElementById('dsbadge').className='dsbadge';
+      if(d.meta&&d.rows){initData(d.meta,d.rows,instName);}
+      else{
+        // legacy flat array format
+        const rows=d;
+        const uniq=fn=>[...new Set(rows.map(fn))];
+        const courses=uniq(r=>r[5]||''),modules=uniq(r=>r[6]||''),tasks=uniq(r=>r[7]||''),groups=uniq(r=>r[1]||'Unassigned'),sims=uniq(r=>r[15]||'Unknown');
+        const ci={},mi={},ti={},gi={},si={};
+        courses.forEach((v,i)=>ci[v]=i);modules.forEach((v,i)=>mi[v]=i);tasks.forEach((v,i)=>ti[v]=i);groups.forEach((v,i)=>gi[v]=i);sims.forEach((v,i)=>si[v]=i);
+        const newRows=rows.map(r=>[r[0],gi[r[1]]??0,r[2],r[4],ci[r[5]]??0,mi[r[6]]??0,ti[r[7]]??0,r[8],r[9],r[10],r[11],r[12]==='YES'?1:0,r[13]==='Module Library'?0:1,r[14]==='Module Library'?0:r[14]==='Standard'?1:2,si[r[15]]??0,r[16]?1:0]);
+        initData({courses,modules,tasks,groups,simulators:sims},newRows,instName);
+      }
+      document.getElementById('lov').classList.remove('show');
+    }catch(err){document.getElementById('lov').classList.remove('show');alert('Error loading file: '+err.message);}
+  };
+  r.readAsText(file,'utf-8');
+}
+function loadExcel(file,instName){
+  document.getElementById('lov').classList.add('show');
+  const r=new FileReader();
+  r.onload=e=>{
+    try{
+      const wb=XLSX.read(e.target.result,{type:'binary'});
+      const ws=wb.Sheets[wb.SheetNames[0]];
+      const all=XLSX.utils.sheet_to_json(ws,{header:1,raw:false});
+      let hi=-1;for(let i=0;i<all.length;i++){if(all[i]&&all[i].some(c=>String(c||'').trim().toLowerCase()==='sessionid')){hi=i;break;}}
+      if(hi===-1){document.getElementById('lov').classList.remove('show');alert('No SessionID column found.');return;}
+      const hdrs=all[hi].map(h=>String(h||'').toLowerCase().trim());
+      const x={sid:hdrs.indexOf('sessionid'),grp:hdrs.findIndex(h=>h==='group'),uid:hdrs.indexOf('userid'),fn:hdrs.indexOf('firstname'),crs:hdrs.findIndex(h=>h.includes('course')),mod:hdrs.findIndex(h=>h==='module'||h==='modulename'),tsk:hdrs.findIndex(h=>h.includes('task')),dt:hdrs.findIndex(h=>h.includes('start')),tm:hdrs.findIndex(h=>h.includes('duration')||h.includes('session time')),sc:hdrs.indexOf('score'),pr:hdrs.findIndex(h=>h.includes('proficiency')),tt:hdrs.findIndex(h=>h.includes('training')),ct:hdrs.findIndex(h=>h.includes('coursetype')||h.includes('course type')),sm:hdrs.findIndex(h=>h.includes('simulator'))};
+      const raw=[];
+      for(let i=hi+1;i<all.length;i++){
+        const r=all[i];if(!r||!r[x.sid])continue;
+        let sc=null;try{sc=parseFloat(String(r[x.sc]||'').replace('%','').trim());if(isNaN(sc))sc=null;}catch(e){}
+        const ts=String(r[x.tm]||'0:0:0').split(':');let mins=0;
+        if(ts.length===3)mins=+ts[0]*60+(+ts[1])+(+ts[2])/60;
+        raw.push([r[x.sid],r[x.grp]||'Unassigned',r[x.uid]||0,r[x.fn]||'',r[x.crs]||'',r[x.mod]||'',r[x.tsk]||'',r[x.dt]||'',Math.round(mins*10)/10,'',sc,0,0,0,r[x.sm]||'Unknown',0]);
+      }
+      const uniq=fn=>[...new Set(raw.map(fn))];
+      const courses=uniq(r=>r[4]),modules=uniq(r=>r[5]),tasks=uniq(r=>r[6]),groups=uniq(r=>r[1]),sims=uniq(r=>r[14]);
+      const ci={},mi={},ti={},gi={},si={};
+      courses.forEach((v,i)=>ci[v]=i);modules.forEach((v,i)=>mi[v]=i);tasks.forEach((v,i)=>ti[v]=i);groups.forEach((v,i)=>gi[v]=i);sims.forEach((v,i)=>si[v]=i);
+      const rows=raw.map(r=>[r[0],gi[r[1]]??0,r[2],r[3],ci[r[4]]??0,mi[r[5]]??0,ti[r[6]]??0,r[7],r[8],r[9],r[10],r[11],r[12],r[13],si[r[14]]??0,r[15]]);
+      document.getElementById('dsbadge').textContent='📊 Excel';document.getElementById('dsbadge').className='dsbadge xl';
+      initData({courses,modules,tasks,groups,simulators:sims},rows,instName);
+      document.getElementById('lov').classList.remove('show');
+    }catch(err){document.getElementById('lov').classList.remove('show');alert('Error loading file: '+err.message);}
+  };
+  r.readAsBinaryString(file);
+}
+
+// ── EXPORT ────────────────────────────────────────────────────
+function exportSummary(){
+  if(!filtered.length){alert('No data to export.');return;}
+  const c=calcKPIs(filtered);
+  const now=new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+  const from=document.getElementById('dFrom').value||'All',to=document.getElementById('dTo').value||'All';
+  const byCourse={};filtered.filter(r=>r[F.TTYPE]===1).forEach(r=>{const k=r[F.CRS];if(!byCourse[k])byCourse[k]={n:0,tr:new Set(),h:0,p:0,type:ctypeStr(r)};byCourse[k].n++;byCourse[k].tr.add(r[F.UID]);byCourse[k].h+=(r[F.TMIN]||0)/60;if(r[F.PROF]===1)byCourse[k].p++;});
+  const cRows=Object.entries(byCourse).sort((a,b)=>b[1].n-a[1].n).map(([i,d])=>`<tr><td>${META.courses[i]||i}</td><td><span style="font-size:11px;padding:2px 6px;border-radius:4px;background:${d.type==='Custom'?'#ede9fe':'#dbeafe'};color:${d.type==='Custom'?'#7c3aed':'#1d4ed8'}">${d.type}</span></td><td>${d.tr.size}</td><td>${d.n.toLocaleString()}</td><td>${d.h.toFixed(1)}h</td><td>${d.n?(d.p/d.n*100).toFixed(1)+'%':'–'}</td></tr>`).join('');
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>MentorLearn Summary</title><link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet"><style>*{box-sizing:border-box;margin:0;padding:0;}body{font-family:'Roboto',sans-serif;background:#f0f4f9;padding:40px;}.p{max-width:960px;margin:0 auto;background:#fff;border-radius:16px;padding:48px;box-shadow:0 4px 32px rgba(0,0,0,.08);}.hb{background:#0b1829;color:#fff;border-radius:10px;padding:24px 32px;margin-bottom:36px;}.hb h1{font-size:22px;font-weight:700;}.hb .s{font-size:12px;color:rgba(255,255,255,.5);margin-top:4px;}.kg{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:32px;}.k{background:#f0f4f9;border-radius:10px;padding:18px;border-left:3px solid #00c8ff;}.k .v{font-size:28px;font-weight:700;}.k .l{font-size:11px;color:#6b7280;text-transform:uppercase;letter-spacing:.7px;margin-top:3px;}h2{font-size:15px;font-weight:700;color:#374151;text-transform:uppercase;letter-spacing:.8px;margin:24px 0 12px;border-bottom:2px solid #e4ecf5;padding-bottom:8px;}table{width:100%;border-collapse:collapse;font-size:13px;}th{background:#f0f4f9;color:#6b7280;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;padding:10px 12px;text-align:left;border-bottom:2px solid #d0dbe8;}td{padding:9px 12px;border-bottom:1px solid #e4ecf5;color:#374151;}.ft{margin-top:40px;padding-top:16px;border-top:1px solid #e4ecf5;font-size:11px;color:#9ca3af;text-align:center;}</style></head><body><div class="p"><div class="hb"><h1>${institution} — MentorLearn Analytics</h1><div class="s">Summary · ${now} · ${from} → ${to}</div></div><div class="kg"><div class="k"><div class="v">${c.trainees.toLocaleString()}</div><div class="l">Trainees</div></div><div class="k"><div class="v">${c.sessions.toLocaleString()}</div><div class="l">Sessions</div></div><div class="k"><div class="v">${Math.round(c.hours).toLocaleString()}h</div><div class="l">Training Hours</div></div><div class="k"><div class="v">${c.profRate.toFixed(1)}%</div><div class="l">Proficiency Rate</div></div><div class="k"><div class="v">${c.avgScore.toFixed(1)}%</div><div class="l">Avg Score</div></div><div class="k"><div class="v">${c.cnt}</div><div class="l">Courses</div></div></div><h2>Sessions by Course</h2><table><thead><tr><th>Course</th><th>Type</th><th>Trainees</th><th>Sessions</th><th>Hours</th><th>Proficiency</th></tr></thead><tbody>${cRows}</tbody></table><div class="ft">MentorLearn Analytics · ${institution} · Powered by Surgical Science</div></div></body></html>`;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));
+  a.download=`MentorLearn_Summary_${institution.replace(/\s+/g,'_')}_${new Date().toISOString().split('T')[0]}.html`;a.click();
+}
+function exportTable(){
+  if(!filtered.length){alert('No data to export.');return;}
+  const hdrs=['Session ID','Group','User ID','First Name','Course','Module','Task','Start Date','Duration (min)','Duration','Score','Proficiency','Training Type','Course Type','Simulator'];
+  const rows=filtered.map(r=>{
+    const i=ROWS.indexOf(r),ts=DATES[i];
+    const d=isNaN(ts)?r[F.DT]:new Date(ts).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'});
+    return[r[F.SID],group(r),r[F.UID],r[F.NAME],course(r),module(r),task(r),d,r[F.TMIN],r[F.TSTR],r[F.SCORE],r[F.PROF]===1?'YES':'NO',ttypeStr(r),ctypeStr(r),sim(r)];
+  });
+  const ws=XLSX.utils.aoa_to_sheet([hdrs,...rows]);
+  ws['!cols']=[{wch:10},{wch:40},{wch:8},{wch:14},{wch:40},{wch:30},{wch:30},{wch:22},{wch:12},{wch:10},{wch:8},{wch:12},{wch:16},{wch:12},{wch:18}];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,'Sessions',ws);
+  const c=calcKPIs(filtered);
+  const s2=[['Metric','Value'],['Trainees',c.trainees],['Sessions',c.sessions],['Hours',+c.hours.toFixed(1)],['Proficiency %',+c.profRate.toFixed(2)],['Avg Score %',+c.avgScore.toFixed(2)],['',''],['Exported',new Date().toISOString()],['Institution',institution]];
+  const ws2=XLSX.utils.aoa_to_sheet(s2);ws2['!cols']=[{wch:22},{wch:30}];
+  XLSX.utils.book_append_sheet(wb,'Summary',ws2);
+  XLSX.writeFile(wb,`MentorLearn_${institution.replace(/\s+/g,'_')}_${new Date().toISOString().split('T')[0]}.xlsx`);
+}
+
+// ── BOOT ─────────────────────────────────────────────────────
+window.onload=()=>{
+  if(typeof DB_DATA!=='undefined'&&DB_DATA){
+    // DB-injected data: institution name injected separately or prompted
+    if(typeof DB_INSTITUTION!=='undefined'&&DB_INSTITUTION){
+      institution=DB_INSTITUTION;
+      document.getElementById('hdrTitle').textContent=DB_INSTITUTION;
+    }
+    if(DB_DATA.meta&&DB_DATA.rows){
+      initData(DB_DATA.meta,DB_DATA.rows,institution||null);
+    }
+  }
+};
+</script>
+<!-- DB_DATA_PLACEHOLDER -->
+</body></html>
