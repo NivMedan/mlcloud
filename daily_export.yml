@@ -1,0 +1,73 @@
+# =============================================================================
+# MentorLearn Analytics — Daily Export Workflow
+# =============================================================================
+# Runs every day at 02:00 UTC. Can also be triggered manually.
+#
+# NOTE: This workflow runs on GitHub-hosted runners which CANNOT reach
+# on-premise SQL Server instances directly. For production use, deploy
+# run_all_sites.py on the central aggregation server as a scheduled task.
+#
+# This workflow is useful for:
+#   - CI validation (check config files, run linting, test imports)
+#   - Cloud-hosted DB scenarios where the runner CAN reach the DB
+#   - Future: trigger a webhook on the production server to kick off the job
+#
+# To enable for on-prem DBs: replace the export step with a curl call
+# to a lightweight trigger endpoint on your internal aggregation server.
+# =============================================================================
+
+name: Daily Export
+
+on:
+  schedule:
+    - cron: '0 2 * * *'    # 02:00 UTC daily
+  workflow_dispatch:         # allow manual trigger from GitHub UI
+
+jobs:
+  validate:
+    name: Validate Config
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies (non-DB)
+        run: |
+          pip install python-dotenv pandas
+
+      - name: Validate sites_config.py
+        run: |
+          python -c "
+          import sys
+          sys.path.insert(0, 'pipeline')
+          from sites_config import SITES, REGIONS, PROFICIENCY_THRESHOLD
+          print(f'Sites defined: {len(SITES)}')
+          print(f'Active sites: {len([s for s in SITES if s[\"active\"]])}')
+          print(f'Proficiency threshold: {PROFICIENCY_THRESHOLD}%')
+          for s in SITES:
+              assert s['region'] in REGIONS, f'Invalid region for {s[\"id\"]}: {s[\"region\"]}'
+          print('✅ Config valid')
+          "
+
+      - name: Lint Python files
+        run: |
+          pip install pyflakes
+          pyflakes pipeline/mentorlearn_export.py
+          pyflakes pipeline/run_all_sites.py
+          pyflakes pipeline/inject_site_dashboard.py
+          echo "✅ No syntax errors"
+
+  # ── Production trigger (uncomment when production server is ready) ──────────
+  # trigger-production:
+  #   name: Trigger Production Export
+  #   runs-on: ubuntu-latest
+  #   needs: validate
+  #   steps:
+  #     - name: POST to production trigger endpoint
+  #       run: |
+  #         curl -X POST ${{ secrets.PRODUCTION_TRIGGER_URL }} \
+  #           -H "Authorization: Bearer ${{ secrets.PRODUCTION_TRIGGER_TOKEN }}"
