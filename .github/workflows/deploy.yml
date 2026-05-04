@@ -18,7 +18,6 @@ jobs:
         with:
           ref: source
           fetch-depth: 0
-          token: ${{ secrets.DEPLOY_TOKEN }}
 
       - name: Inject Anthropic API Key
         env:
