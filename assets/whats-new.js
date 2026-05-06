@@ -47,7 +47,6 @@
     var fixes = [
       ['🔧', 'Region Drill-Down', 'Clicking a region in charts now correctly filters all panels.'],
       ['🔍', 'Hover Previews', 'Simulation Statistics hover now reflects the active site filter.'],
-      ['📡', 'Latest Version Threshold', 'Firmware version tracking corrected.'],
       ['🏥', 'Site Analysis', 'Session and case counts are now correctly scoped per site.'],
       ['📄', 'PDF Case Data', 'Case column included in exported reports.'],
     ];
@@ -67,7 +66,7 @@
     overlay.innerHTML =
       '<div id="ml-wn-card">' +
         '<div id="ml-wn-header">' +
-          '<div><p id="ml-wn-title">What\'s New in MentorLearn Cloud</p><span id="ml-wn-badge">May 2026</span></div>' +
+          '<div><p id="ml-wn-title">What\'s New in MentorLearn Cloud Dashboard</p><span id="ml-wn-badge">May 2026</span></div>' +
           '<button id="ml-wn-close" aria-label="Close">✕</button>' +
         '</div>' +
         '<div id="ml-wn-body">' +
