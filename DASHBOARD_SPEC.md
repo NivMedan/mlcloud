@@ -14,12 +14,28 @@ A React-based analytics dashboard for MentorLearn cloud simulation platform depl
 
 ## Data Source
 
-| Sheet | Purpose | Export URL |
-|-------|---------|------------|
-| Sheet 1 (gid=0) | Main site data | `https://docs.google.com/spreadsheets/d/182cA0vOxBOirWIeMR19zEEDMWMaufbrQGdhxEOJ0tkI/export?format=csv&gid=0` |
-| Sheet 2 (gid=357985648) | Secondary analytics | `https://docs.google.com/spreadsheets/d/182cA0vOxBOirWIeMR19zEEDMWMaufbrQGdhxEOJ0tkI/export?format=csv&gid=357985648` |
+The dashboard fetches two CSV files served as static assets from the same GitHub Pages origin:
 
-The dashboard fetches both sheets as CSV on load (no API key required — public share link).
+| File | Purpose |
+|------|---------|
+| `/data/site_statistics.csv` | Main site data (347+ rows, one per site) |
+| `/data/simulation_statistics.csv` | Simulation session details by site & simulator |
+
+### Data Pipeline
+
+```
+mlsitemngr.mentorlearn.com
+        ↓  Playwright (Windows Task Scheduler, 8:30 PM nightly)
+Cloud Dashboard\data\  ←  Europe.xlsx, SA.xlsx, US.xlsx, APAC.xlsx
+        ↓  regen_csv.py (Claude scheduled task, 10:00 PM)
+Cloud Dashboard\data\  ←  site_statistics.csv, simulation_statistics.csv
+        ↓  git push → source branch → GitHub Actions → master
+mldashboard.mentorlearn.com serves fresh CSVs
+```
+
+The Windows Task Scheduler job (`\MentorLearn Reports Daily`) runs `C:\Users\Niv.Medan\Downloads\python\run_ml_cloud_WW.bat`, which executes `ML_cloud_WW.ipynb` via Jupyter nbconvert. The notebook downloads regional Excel reports from mlsitemanager and saves them directly to the `data\` folder.
+
+The Claude scheduled task (`cloud-dashboard-daily-csv-regen`) regenerates the CSVs via `regen_csv.py` and pushes to the `source` branch, triggering GitHub Actions deployment.
 
 ---
 
