@@ -8,3 +8,6 @@
 # Runtime artefacts
 ML_cloud_WW.log
 ml_reports_downloader.py
+
+# Email credentials — never commit
+email_config.json
