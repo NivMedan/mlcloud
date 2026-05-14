@@ -27,11 +27,17 @@ sims.to_csv(os.path.join(DEST_DIR, "simulation_statistics.csv"), index=False)
 print(f"Written: {len(sites)} sites, {len(sims)} sim rows")
 print("Site cols:", list(sites.columns[:8]))
 
-# Write last-updated timestamp for the dashboard badge
-now = datetime.datetime.now()
-day = str(int(now.strftime("%d")))          # strip leading zero
-timestamp = now.strftime(f"%b {day}, %Y · %I:%M %p").lstrip("0")
-meta = {"updated": timestamp, "updated_iso": now.strftime("%Y-%m-%dT%H:%M")}
+# Write last-updated timestamp for the dashboard badge.
+# Use the modification time of the Excel source files, not the script run time,
+# so the badge reflects when the data was actually collected.
+xlsx_mtimes = [
+    os.path.getmtime(os.path.join(DEST_DIR, f"{r}.xlsx"))
+    for _, r, _ in REGIONS
+]
+data_dt = datetime.datetime.fromtimestamp(max(xlsx_mtimes))
+day = str(int(data_dt.strftime("%d")))          # strip leading zero
+timestamp = data_dt.strftime(f"%b {day}, %Y · %I:%M %p")
+meta = {"updated": timestamp, "updated_iso": data_dt.strftime("%Y-%m-%dT%H:%M")}
 with open(os.path.join(DEST_DIR, "last_updated.json"), "w") as f:
     json.dump(meta, f)
 print(f"Timestamp written: {timestamp}")
