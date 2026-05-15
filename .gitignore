@@ -9,5 +9,8 @@
 ML_cloud_WW.log
 ml_reports_downloader.py
 
+# Crawler debug screenshots (saved to data/ on failure — never commit)
+data/debug_*.png
+
 # Email credentials — never commit
 email_config.json
