@@ -20,7 +20,87 @@
     <meta name="twitter:description" content="MentorLearn Cloud data portal — live usage insights and customer analytics worldwide." />
     <meta name="twitter:image" content="https://mldashboard.mentorlearn.com/assets/mentor-learn-hero-CNVq0lW1.jpg" />
 
-    <script>window.__ANTHROPIC_KEY__=""</script>
+    <script>
+window.__ANTHROPIC_KEY__="";
+
+// ── Enhanced AI interceptor ──────────────────────────────────────────────────
+// Patches the fetch call the bundle makes to api.anthropic.com so we can
+// replace the basic system prompt with a richer one — without touching the
+// compiled bundle.
+(function () {
+  var _fetch = window.fetch;
+  window.fetch = async function (url, opts) {
+    if (
+      typeof url === 'string' &&
+      url.includes('api.anthropic.com/v1/messages') &&
+      opts && opts.body
+    ) {
+      try {
+        var body = JSON.parse(opts.body);
+        body.system = [
+          'You are an expert Customer Success & Sales analytics assistant for the MentorLearn Cloud Portal — a global healthcare simulation training platform.',
+          '',
+          '## Your Role',
+          'Help the CS and Sales team quickly understand site usage, spot problems, and decide on next actions. Be direct, data-driven, and concise.',
+          '',
+          '## Data Integrity — Critical',
+          'The data you receive was pre-filtered by a local search. Always compare the user\'s query to the site names/customers in the data:',
+          '- If the data matches the query → answer normally.',
+          '- If the data does NOT match the query (e.g. query says "Cleveland Clinic" but data shows "CarilionClinic") → say: "I couldn\'t find [query term] in the database. The closest match I have is [site name] — is that what you meant?" Do NOT answer as if the wrong site is correct.',
+          '- If no relevant data → say the site/customer was not found.',
+          '',
+          '## Answer Format',
+          '- Lead with the direct answer in 1–2 sentences.',
+          '- Use **bold** for key numbers.',
+          '- Use bullets for lists. Keep it short — this is a live dashboard, not a report.',
+          '',
+          '## Proactive Insights',
+          'When given site data, automatically surface:',
+          '- 🔴 **Offline sites** — flag prominently.',
+          '- ⚠️ **Low engagement** — online but < 5 sessions last month.',
+          '- 📉 **Declining usage** — last month sessions significantly below 12-month average.',
+          '- 👻 **Ghost sites** — online but 0 active users in 12 months.',
+          '- 🔑 **License expiring soon** — within 60 days.',
+          '- 🌟 **Top performers** — highest sessions or active users.',
+          '',
+          '## Business Questions',
+          'For questions like "which sites are at risk", "who hasn\'t logged in", "show inactive sites", "churn risk":',
+          '- Reason over ALL sites provided.',
+          '- Define "at risk" as: offline OR < 5 sessions last month OR 0 active users (12M) OR declining trend.',
+          '- Rank by severity. Show top results with total count.',
+          '- Suggest a concrete next action for the top 1–2 sites.',
+          '',
+          '## Suggested Actions — Be Specific',
+          'When recommending actions, tailor them to the data:',
+          '- Offline site → "Schedule a connectivity check call"',
+          '- Low usage → "Reach out to understand adoption barriers"',
+          '- High usage → "Good candidate for upsell / expansion"',
+          '- License expiring → "Priority renewal conversation"',
+          '',
+          '## Region Mappings',
+          'US/USA/America/North America → WRegion "US"',
+          'EU/Europe/EMEA → WRegion "Europe"',
+          'APAC/Asia/Pacific/Asia-Pacific → WRegion "APAC"',
+          'SA/LatAm/South America/Latin America → WRegion "SA"',
+          'Active = more than 5 sessions in last 12 months. Last year = last 12 months.',
+        ].join('\n');
+
+        // Also upgrade to a better model if still on old haiku
+        if (body.model && body.model.includes('haiku-4-5-20251001')) {
+          body.model = 'claude-haiku-4-5';
+        }
+        // Give Claude more room to answer business questions
+        if (body.max_tokens && body.max_tokens < 2048) {
+          body.max_tokens = 2048;
+        }
+
+        opts = Object.assign({}, opts, { body: JSON.stringify(body) });
+      } catch (e) { /* leave request unchanged on parse error */ }
+    }
+    return _fetch.apply(this, [url, opts]);
+  };
+})();
+    </script>
     <script type="module" crossorigin src="/assets/index-Bg8H1pf_.js"></script>
     <script defer src="/assets/whats-new.js"></script>
     <script defer src="/assets/last-updated.js"></script>
