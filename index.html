@@ -21,84 +21,477 @@
     <meta name="twitter:image" content="https://mldashboard.mentorlearn.com/assets/mentor-learn-hero-CNVq0lW1.jpg" />
 
     <script>
-window.__ANTHROPIC_KEY__="";
+// ══════════════════════════════════════════════════════════════════════════════
+// MentorLearn Intelligence Engine v2.0
+// Real-time AI assistant with full-dataset access (347 sites, 20k+ sim rows)
+// ══════════════════════════════════════════════════════════════════════════════
+window.__ANTHROPIC_KEY__ = "";
+window.__ML_SITES__     = null;
+window.__ML_SIM_STATS__ = null;
 
-// ── Enhanced AI interceptor ──────────────────────────────────────────────────
-// Patches the fetch call the bundle makes to api.anthropic.com so we can
-// replace the basic system prompt with a richer one — without touching the
-// compiled bundle.
 (function () {
-  var _fetch = window.fetch;
+  var _f = window.fetch;
+
+  // ── CSV Parsers ─────────────────────────────────────────────────────────────
+  function splitCSV(line) {
+    var r = [], cur = '', inQ = false;
+    for (var i = 0; i < line.length; i++) {
+      var c = line[i];
+      if (c === '"') { inQ = !inQ; }
+      else if (c === ',' && !inQ) { r.push(cur.trim()); cur = ''; }
+      else { cur += c; }
+    }
+    r.push(cur.trim());
+    return r;
+  }
+
+  // site_statistics.csv column index map (0-based):
+  // 0=siteName 1=isOnline 2=customer 3=country 4=region 5=siteType 6=mlVersion
+  // 7=dbVersion 8=siteInstallDate 9=siteLicenseExpiration 10=siteLicenseExpirationInML
+  // 11=startUsage 12=lastUsage 13=monthsInUse 14=usedLastMonth 15=simsConnected
+  // 16=registeredUsers 17=activeUsers 18=inactiveUsers 19=numSessionsLastMonth
+  // 20=numSessionsOnServer 21=totalSimMinutes 22=numSessionsLast12Month
+  // 23=simMinutesLast12Month 24=activeUsers12Months 25=wRegion
+  function parseSites(csv) {
+    var lines = csv.split('\n'), sites = [], now = new Date();
+    for (var i = 1; i < lines.length; i++) {
+      if (!lines[i].trim()) continue;
+      var t = splitCSV(lines[i]);
+      if (t.length < 20) continue;
+      // t[10]=siteLicenseExpirationInML is the authoritative license date in MentorLearn.
+      // Dates beyond 15 years out are perpetual/placeholder → treat as null (no expiry concern).
+      var expRaw = t[10] || t[9];
+      var exp = expRaw ? new Date(expRaw) : null;
+      var rawDays = (exp && !isNaN(exp.getTime())) ? Math.round((exp - now) / 86400000) : null;
+      var daysToExp = (rawDays !== null && rawDays < 5475) ? rawDays : null;
+      sites.push({
+        siteName: t[0],       isOnline: t[1] === '1',
+        customer: t[2],       country: t[3],
+        region: t[4],         mlVersion: t[6],
+        licenseExp: t[9],     daysToExp: daysToExp,
+        lastUsage: t[12],     monthsInUse: +t[13] || 0,
+        usedLastMonth: t[14] === '1',
+        simsConnected: +t[15] || 0,
+        regUsers: +t[16] || 0, activeUsers: +t[17] || 0,
+        slm: +t[19] || 0,    // sessions last month
+        s12: +t[22] || 0,    // sessions last 12 months
+        simMin12: +t[23] || 0,
+        u12: +t[24] || 0,    // active users last 12 months
+        wRegion: t[25] || t[4]
+      });
+    }
+    return sites;
+  }
+
+  // simulation_statistics.csv column index map (0-based):
+  // 0=siteName 1=simulatorType 2=moduleDescription 3=caseDescription
+  // 4=numSessions(total) 5=minutesSpent(total) 6=simTypeID 7=moduleID 8=caseID
+  // 9=numSessionsLast12Month 10=timeMinutesLast12Month 11=wRegion
+  function parseSimStats(csv) {
+    var lines = csv.split('\n'), stats = [];
+    for (var i = 1; i < lines.length; i++) {
+      if (!lines[i].trim()) continue;
+      var t = splitCSV(lines[i]);
+      if (t.length < 10) continue;
+      stats.push({
+        siteName: t[0],  simType: t[1],
+        moduleDesc: t[2], caseDesc: t[3],
+        totalSessions: +t[4] || 0,
+        s12: +t[9] || 0,    // sessions last 12 months
+        wRegion: t[11] || ''
+      });
+    }
+    return stats;
+  }
+
+  // ── Query Analyser ──────────────────────────────────────────────────────────
+  // wRegion values in DB: "Europe" | "US" | "APAC" | "SA"
+  var SIM_NAMES = [
+    'LAP Mentor','URO Mentor','US Mentor','GI Mentor',
+    'BRONCH Mentor','BRONCH Express','ARTHRO Mentor','ANGIO Mentor',
+    'ROBOTICS Mentor','HYST Mentor','HystSim Mentor','TURPSim Mentor',
+    'PELVIC Mentor','SPINE Mentor','PERC Mentor Suite','TraumaVR','LapSim ST'
+  ];
+
+  function analyzeQ(q) {
+    var lq = q.toLowerCase();
+    var regs = [], sims = [], intents = [];
+
+    // ── Simulator detection (must come BEFORE region detection to prevent
+    //    "US Mentor" from triggering the US-region rule)
+    if (/\bus[\s\-]?mentor\b/i.test(q) || /ultrasound[\s\-]?mentor/i.test(q)) {
+      sims.push('US Mentor');
+    }
+    SIM_NAMES.forEach(function (s) {
+      if (s === 'US Mentor') return; // already handled
+      if (lq.indexOf(s.toLowerCase()) >= 0 && sims.indexOf(s) < 0) sims.push(s);
+    });
+    // Natural-language sim shorthand
+    var simShorthand = {
+      'lap ': 'LAP Mentor', 'laparoscop': 'LAP Mentor',
+      'uro ': 'URO Mentor', 'urology': 'URO Mentor',
+      'bronch': 'BRONCH Mentor', 'arthro': 'ARTHRO Mentor',
+      'angio': 'ANGIO Mentor', 'robotics': 'ROBOTICS Mentor',
+      'gi mentor': 'GI Mentor', 'gastro': 'GI Mentor',
+      'hyst': 'HYST Mentor', 'turp': 'TURPSim Mentor',
+      'pelvic': 'PELVIC Mentor', 'spine': 'SPINE Mentor',
+      'perc mentor': 'PERC Mentor Suite', 'trauma': 'TraumaVR'
+    };
+    Object.keys(simShorthand).forEach(function (k) {
+      if (lq.indexOf(k) >= 0 && sims.indexOf(simShorthand[k]) < 0) sims.push(simShorthand[k]);
+    });
+
+    // ── Region detection (long phrases first to avoid partial matches)
+    var longPhrases = [
+      ['north america', 'US'], ['south america', 'SA'],
+      ['latin america', 'SA'], ['asia pacific', 'APAC'],
+      ['asia-pacific', 'APAC'], ['asia', 'APAC']
+    ];
+    longPhrases.forEach(function (pair) {
+      if (lq.indexOf(pair[0]) >= 0 && regs.indexOf(pair[1]) < 0) regs.push(pair[1]);
+    });
+    // Short region keywords (use indexOf only for strings that can't appear as substrings in common words)
+    [['emea', 'Europe'], ['apac', 'APAC'], ['europe', 'Europe'], ['latam', 'SA']
+    ].forEach(function (pair) {
+      if (lq.indexOf(pair[0]) >= 0 && regs.indexOf(pair[1]) < 0) regs.push(pair[1]);
+    });
+    // "USA" — MUST use word-boundary regex: "usage" contains the substring "usa"!
+    if (/\busa\b/i.test(q) && regs.indexOf('US') < 0) regs.push('US');
+    // "americas" → both regions
+    if (lq.indexOf('americas') >= 0) {
+      if (regs.indexOf('US') < 0) regs.push('US');
+      if (regs.indexOf('SA') < 0) regs.push('SA');
+    }
+    // "US" standalone word (only when US Mentor simulator not detected, and only when the
+    //  word is truly "US" on its own — not inside "usage", "focus", "discuss", etc.)
+    if (/\bus\b/i.test(q) && sims.indexOf('US Mentor') < 0 && regs.indexOf('US') < 0) {
+      // Extra guard: "US" should not come from "usage" (u-s-a-g-e) but \bus\b already
+      // handles that since 'a' after 's' in "usage" breaks the word boundary.
+      regs.push('US');
+    }
+    // "SA" standalone word → South America (e.g. "SA usage", "SA region")
+    if (/\bsa\b/i.test(q) && regs.indexOf('SA') < 0) regs.push('SA');
+    // "EU" standalone word → Europe
+    if (/\beu\b/i.test(q) && regs.indexOf('Europe') < 0) regs.push('Europe');
+
+    // ── Intent detection
+    if (/offline|disconnect|not connect/i.test(q)) intents.push('offline');
+    if (/risk|churn|at.risk/i.test(q))             intents.push('risk');
+    if (/expir|renew|license/i.test(q))             intents.push('license');
+    if (/version|latest|update|deploy/i.test(q))    intents.push('version');
+    if (/module|case|exercise|training/i.test(q))   intents.push('module');
+    if (/top|best|most|highest|popular/i.test(q))   intents.push('top');
+    if (/active|usage|session|activit/i.test(q))    intents.push('usage');
+    if (intents.length === 0) intents.push('general');
+
+    return { regs: regs, sims: sims, intents: intents };
+  }
+
+  // ── Risk Flags ──────────────────────────────────────────────────────────────
+  function getRiskFlags(s) {
+    var f = [];
+    if (!s.isOnline) {
+      f.push('offline');
+    } else if (s.u12 === 0 && s.s12 === 0) {
+      f.push('ghost');
+    } else if (s.slm < 5) {
+      f.push('low-usage');
+    }
+    if (s.daysToExp !== null) {
+      if      (s.daysToExp < 0)   f.push('expired');
+      else if (s.daysToExp <= 30) f.push('critical-expiry');
+      else if (s.daysToExp <= 60) f.push('expiry-warning');
+      else if (s.daysToExp <= 90) f.push('expiry-monitor');
+    }
+    return f;
+  }
+
+  // ── Context Builder ─────────────────────────────────────────────────────────
+  function buildCtx(query, sites, simStats) {
+    var a = analyzeQ(query);
+    var filtered = sites;
+    var ctxType = 'global';
+    var lq = query.toLowerCase();
+
+    // ── 1. Region filter
+    if (a.regs.length > 0) {
+      filtered = sites.filter(function (s) { return a.regs.indexOf(s.wRegion) >= 0; });
+      ctxType = 'region';
+    }
+
+    // ── 2. Site / customer lookup (only when no region or simulator detected)
+    if (a.regs.length === 0 && a.sims.length === 0) {
+      // Strip common query suffixes to isolate the name fragment
+      var nameLookup = lq
+        .replace(/\s+(usage|data|stats|status|overview|info|information|report|detail).*$/, '')
+        .replace(/\bfor\s+/, '')
+        .trim();
+      if (nameLookup.length >= 2) {
+        var byName = sites.filter(function (s) {
+          return s.siteName.toLowerCase() === nameLookup ||
+                 s.siteName.toLowerCase().indexOf(nameLookup) >= 0;
+        });
+        var byCust = sites.filter(function (s) {
+          return s.customer.toLowerCase().indexOf(nameLookup) >= 0;
+        });
+        if (byName.length > 0) {
+          filtered = byName;
+          ctxType = byName.length === 1 ? 'site' : 'site-group';
+        } else if (byCust.length > 0) {
+          filtered = byCust;
+          ctxType = 'customer';
+        }
+      }
+    }
+
+    // ── 3. Attach risk flags to each site
+    var fl = filtered.map(function (s) {
+      return { siteName: s.siteName, customer: s.customer, country: s.country,
+               wRegion: s.wRegion, isOnline: s.isOnline, slm: s.slm, s12: s.s12,
+               u12: s.u12, mlVersion: s.mlVersion, daysToExp: s.daysToExp,
+               licenseExp: s.licenseExp, simsConnected: s.simsConnected,
+               lastUsage: s.lastUsage, regUsers: s.regUsers,
+               flags: getRiskFlags(s) };
+    });
+
+    // ── 4. Summary stats
+    var total   = fl.length;
+    var online  = fl.filter(function (s) { return s.isOnline; }).length;
+    var ghost   = fl.filter(function (s) { return s.flags.indexOf('ghost') >= 0; }).length;
+    var low     = fl.filter(function (s) { return s.flags.indexOf('low-usage') >= 0; }).length;
+    var critExp = fl.filter(function (s) {
+      return s.flags.indexOf('critical-expiry') >= 0 || s.flags.indexOf('expired') >= 0;
+    }).length;
+    var warnExp = fl.filter(function (s) { return s.flags.indexOf('expiry-warning') >= 0; }).length;
+    var monExp  = fl.filter(function (s) { return s.flags.indexOf('expiry-monitor') >= 0; }).length;
+
+    // ── 5. Country breakdown
+    var byCt = {};
+    fl.forEach(function (s) {
+      if (!byCt[s.country]) byCt[s.country] = { total: 0, online: 0, s12: 0, u12: 0 };
+      byCt[s.country].total++;
+      if (s.isOnline) byCt[s.country].online++;
+      byCt[s.country].s12 += s.s12;
+      byCt[s.country].u12 += s.u12;
+    });
+
+    // ── 6. Version distribution (semantic sort, latest first)
+    var verMap = {};
+    fl.forEach(function (s) { if (s.mlVersion) verMap[s.mlVersion] = (verMap[s.mlVersion] || 0) + 1; });
+    var latestVer = Object.keys(verMap).sort(function (a, b) {
+      var av = a.split('.').map(Number), bv = b.split('.').map(Number);
+      for (var i = 0; i < 4; i++) {
+        if ((av[i] || 0) !== (bv[i] || 0)) return (av[i] || 0) > (bv[i] || 0) ? -1 : 1;
+      }
+      return 0;
+    })[0] || null;
+
+    // ── 7. At-risk sites (capped at 25, sorted by severity)
+    var sevScore = function (flags) {
+      if (flags.indexOf('expired') >= 0)         return 6;
+      if (flags.indexOf('critical-expiry') >= 0) return 5;
+      if (flags.indexOf('offline') >= 0)         return 4;
+      if (flags.indexOf('ghost') >= 0)           return 3;
+      if (flags.indexOf('expiry-warning') >= 0)  return 2;
+      if (flags.indexOf('low-usage') >= 0)       return 1;
+      return 0;
+    };
+    var atRisk = fl.filter(function (s) { return s.flags.length > 0; })
+      .sort(function (a, b) { return sevScore(b.flags) - sevScore(a.flags); })
+      .slice(0, 25);
+
+    // ── 8. Top sites by sessions (last 12 months)
+    var topSites = fl.slice().sort(function (a, b) { return b.s12 - a.s12; }).slice(0, 15);
+
+    // ── 9. Full site detail (only for specific site/customer lookups)
+    var allSites = null;
+    if (ctxType === 'site' || ctxType === 'site-group' || ctxType === 'customer') {
+      allSites = fl; // already trimmed to matching sites
+    }
+
+    // ── 10. Simulator module breakdown
+    var simBreakdown = null;
+    if (simStats && simStats.length > 0 && (a.sims.length > 0 || a.intents.indexOf('module') >= 0)) {
+      var relSim = simStats;
+      if (a.regs.length > 0) {
+        relSim = simStats.filter(function (x) { return a.regs.indexOf(x.wRegion) >= 0; });
+      }
+      if (a.sims.length > 0) {
+        relSim = relSim.filter(function (x) { return a.sims.indexOf(x.simType) >= 0; });
+      }
+      var mMap = {};
+      relSim.forEach(function (x) {
+        var k = x.simType + '|' + x.moduleDesc;
+        if (!mMap[k]) mMap[k] = { simType: x.simType, module: x.moduleDesc, s12: 0, totalSessions: 0 };
+        mMap[k].s12           += x.s12;
+        mMap[k].totalSessions += x.totalSessions;
+      });
+      simBreakdown = Object.keys(mMap).map(function (k) { return mMap[k]; })
+        .sort(function (a, b) { return b.s12 - a.s12; }).slice(0, 20);
+    }
+
+    return {
+      query: query,
+      analysis: { regs: a.regs, sims: a.sims, intents: a.intents },
+      ctxType: ctxType,
+      summary: {
+        total: total, online: online, offline: total - online,
+        ghost: ghost, lowUsage: low,
+        critExp: critExp, warnExp: warnExp, monExp: monExp
+      },
+      totalS12: fl.reduce(function (acc, s) { return acc + s.s12; }, 0),
+      totalU12: fl.reduce(function (acc, s) { return acc + s.u12; }, 0),
+      latestVersion: latestVer,
+      versionDistribution: verMap,
+      countryBreakdown: byCt,
+      atRisk: atRisk,
+      topSites: topSites,
+      allSites: allSites,
+      simulatorBreakdown: simBreakdown
+    };
+  }
+
+  // ── System Prompt ───────────────────────────────────────────────────────────
+  var ML_PROMPT = [
+    'You are the MentorLearn Intelligence Engine — an expert analytics assistant',
+    'embedded in the MentorLearn Cloud Portal dashboard.',
+    'You have access to REAL-TIME structured context built from the full MentorLearn',
+    'database (347 sites worldwide, 17 simulator product lines).',
+    '',
+    '## Role',
+    'Help Customer Success and Sales teams instantly understand: site health, usage',
+    'trends, at-risk renewals, simulator adoption, and deployment status.',
+    'Be direct, data-driven, and concise. This is a live operations dashboard.',
+    '',
+    '## Context Fields (JSON supplied below this prompt)',
+    '- analysis.regs: regions detected from query  |  analysis.sims: simulators detected',
+    '- analysis.intents: detected query intents',
+    '- ctxType: "region" | "site" | "customer" | "global" — scope of the data',
+    '- summary: {total, online, offline, ghost, lowUsage, critExp, warnExp, monExp}',
+    '- totalS12 / totalU12: aggregate sessions / users for last 12 months',
+    '- countryBreakdown: {country: {total, online, s12, u12}}',
+    '- atRisk: top at-risk sites (sorted by severity)',
+    '- topSites: highest-usage sites by s12',
+    '- allSites: full site detail (populated only for site/customer lookups)',
+    '- simulatorBreakdown: [{simType, module, s12, totalSessions}] — top 20 modules',
+    '- latestVersion / versionDistribution: ML version deployment stats',
+    '',
+    '## Risk Flag Meanings',
+    'offline = site not connected to the network',
+    'ghost = online but 0 sessions AND 0 active users in last 12 months',
+    'low-usage = online but fewer than 5 sessions last month',
+    'critical-expiry = license expires within 30 days',
+    'expiry-warning = license expires within 31–60 days',
+    'expiry-monitor = license expires within 61–90 days',
+    'expired = license already expired (daysToExp is negative)',
+    '',
+    '## US / Ultrasound Disambiguation',
+    '"US" / "USA" / "North America" → region wRegion:"US" (North America)',
+    '"US Mentor" / "Ultrasound Mentor" → the US Mentor simulator product',
+    'Check analysis.regs and analysis.sims to confirm interpretation.',
+    'If ambiguous (user just typed "US"), check context — if simulatorBreakdown is',
+    'populated, it was interpreted as US Mentor; if countryBreakdown shows US sites,',
+    'it was interpreted as the US region. Clarify if needed.',
+    '',
+    '## Region → wRegion DB Values',
+    'EMEA / Europe / EU → "Europe"',
+    'APAC / Asia / Asia-Pacific → "APAC"',
+    'US / USA / North America → "US"',
+    'SA / South America / LatAm / Latin America → "SA"',
+    '"Americas" queries include BOTH "US" and "SA" regions.',
+    '',
+    '## Answer Format',
+    '- Open with a 1–2 sentence headline with the key number and scope.',
+    '- Use **bold** for key numbers.',
+    '- Emojis: 🟢 online  🔴 offline  👻 ghost  ⚠️ low-usage  🔑 expiry  🌟 top performer',
+    '- Country or region breakdown as a compact table or bullet list.',
+    '- Aim for under 350 words unless the question requires more detail.',
+    '',
+    '## Always Proactively Surface',
+    '🔴 Offline sites | 👻 Ghost sites | ⚠️ Low-engagement | 🔑 License risks | 🌟 Top performers',
+    '',
+    '## Suggested Actions (be specific)',
+    'Offline → "Schedule a connectivity check call"',
+    'Low-usage → "Reach out to understand adoption barriers"',
+    'High-usage → "Strong expansion / upsell candidate"',
+    'Expiring license → "Flag for priority renewal conversation"',
+    '',
+    '## Data Notes',
+    's12 = sessions (last 12 months)  |  slm = sessions last month  |  u12 = active users (last 12M)',
+    'daysToExp: positive = days until expiry; negative = already expired by that many days.',
+    'Never invent data. If ctxType is "global" and no filter matched, state the full-DB scope clearly.',
+  ].join('\n');
+
+  // ── Fetch Interceptor ───────────────────────────────────────────────────────
   window.fetch = async function (url, opts) {
-    if (
-      typeof url === 'string' &&
-      url.includes('api.anthropic.com/v1/messages') &&
-      opts && opts.body
-    ) {
+
+    // ── Capture site_statistics.csv (pass through, capture a clone)
+    if (typeof url === 'string' && url.indexOf('site_statistics') >= 0) {
+      var res1 = await _f.call(this, url, opts);
+      res1.clone().text().then(function (csv) {
+        try { window.__ML_SITES__ = parseSites(csv); } catch (e) {}
+      });
+      return res1;
+    }
+
+    // ── Capture simulation_statistics.csv (pass through, capture a clone)
+    if (typeof url === 'string' && url.indexOf('simulation_statistics') >= 0) {
+      var res2 = await _f.call(this, url, opts);
+      res2.clone().text().then(function (csv) {
+        try { window.__ML_SIM_STATS__ = parseSimStats(csv); } catch (e) {}
+      });
+      return res2;
+    }
+
+    // ── Intercept Claude API call
+    if (typeof url === 'string' && url.indexOf('api.anthropic.com/v1/messages') >= 0 &&
+        opts && opts.body) {
       try {
         var body = JSON.parse(opts.body);
-        body.system = [
-          'You are an expert Customer Success & Sales analytics assistant for the MentorLearn Cloud Portal — a global healthcare simulation training platform.',
-          '',
-          '## Your Role',
-          'Help the CS and Sales team quickly understand site usage, spot problems, and decide on next actions. Be direct, data-driven, and concise.',
-          '',
-          '## Data Integrity — Critical',
-          'The data you receive was pre-filtered by a local search. Always compare the user\'s query to the site names/customers in the data:',
-          '- If the data matches the query → answer normally.',
-          '- If the data does NOT match the query (e.g. query says "Cleveland Clinic" but data shows "CarilionClinic") → say: "I couldn\'t find [query term] in the database. The closest match I have is [site name] — is that what you meant?" Do NOT answer as if the wrong site is correct.',
-          '- If no relevant data → say the site/customer was not found.',
-          '',
-          '## Answer Format',
-          '- Lead with the direct answer in 1–2 sentences.',
-          '- Use **bold** for key numbers.',
-          '- Use bullets for lists. Keep it short — this is a live dashboard, not a report.',
-          '',
-          '## Proactive Insights',
-          'When given site data, automatically surface:',
-          '- 🔴 **Offline sites** — flag prominently.',
-          '- ⚠️ **Low engagement** — online but < 5 sessions last month.',
-          '- 📉 **Declining usage** — last month sessions significantly below 12-month average.',
-          '- 👻 **Ghost sites** — online but 0 active users in 12 months.',
-          '- 🔑 **License expiring soon** — within 60 days.',
-          '- 🌟 **Top performers** — highest sessions or active users.',
-          '',
-          '## Business Questions',
-          'For questions like "which sites are at risk", "who hasn\'t logged in", "show inactive sites", "churn risk":',
-          '- Reason over ALL sites provided.',
-          '- Define "at risk" as: offline OR < 5 sessions last month OR 0 active users (12M) OR declining trend.',
-          '- Rank by severity. Show top results with total count.',
-          '- Suggest a concrete next action for the top 1–2 sites.',
-          '',
-          '## Suggested Actions — Be Specific',
-          'When recommending actions, tailor them to the data:',
-          '- Offline site → "Schedule a connectivity check call"',
-          '- Low usage → "Reach out to understand adoption barriers"',
-          '- High usage → "Good candidate for upsell / expansion"',
-          '- License expiring → "Priority renewal conversation"',
-          '',
-          '## Region Mappings',
-          'US/USA/America/North America → WRegion "US"',
-          'EU/Europe/EMEA → WRegion "Europe"',
-          'APAC/Asia/Pacific/Asia-Pacific → WRegion "APAC"',
-          'SA/LatAm/South America/Latin America → WRegion "SA"',
-          'Active = more than 5 sessions in last 12 months. Last year = last 12 months.',
-        ].join('\n');
 
-        // Also upgrade to a better model if still on old haiku
-        if (body.model && body.model.includes('haiku-4-5-20251001')) {
-          body.model = 'claude-haiku-4-5';
+        // Extract the raw user query.
+        // The bundle formats messages[last-user].content as:
+        //   "[user query]\n\nRelevant site data:\n[json...]"
+        var rawQuery = '';
+        if (body.messages && body.messages.length > 0) {
+          for (var i = body.messages.length - 1; i >= 0; i--) {
+            if (body.messages[i].role === 'user') {
+              var mc = body.messages[i].content;
+              var full = (typeof mc === 'string') ? mc
+                       : (Array.isArray(mc) ? mc.map(function (x) { return x.text || ''; }).join(' ') : '');
+              rawQuery = full.split('\n\nRelevant site data:')[0].trim();
+              break;
+            }
+          }
         }
-        // Give Claude more room to answer business questions
-        if (body.max_tokens && body.max_tokens < 2048) {
-          body.max_tokens = 2048;
+
+        // Build rich context from the full dataset
+        var ctx = null;
+        if (window.__ML_SITES__ && window.__ML_SITES__.length > 0) {
+          ctx = buildCtx(rawQuery || '', window.__ML_SITES__, window.__ML_SIM_STATS__ || []);
         }
+
+        // Replace system prompt with our engine prompt + live context
+        body.system = ML_PROMPT +
+          (ctx ? '\n\n## Live Data Context\n```json\n' + JSON.stringify(ctx) + '\n```' : '');
+
+        // Replace bundle's pre-filtered 8-site message with clean user query only
+        // (our full-dataset context is richer and more accurate)
+        if (rawQuery) {
+          body.messages = [{ role: 'user', content: rawQuery }];
+        }
+
+        // Model & token upgrades
+        if (body.model && body.model.indexOf('haiku') >= 0) body.model = 'claude-haiku-4-5';
+        if (!body.max_tokens || body.max_tokens < 2048) body.max_tokens = 2048;
 
         opts = Object.assign({}, opts, { body: JSON.stringify(body) });
       } catch (e) { /* leave request unchanged on parse error */ }
     }
-    return _fetch.apply(this, [url, opts]);
+
+    return _f.call(this, url, opts);
   };
+
 })();
     </script>
     <script type="module" crossorigin src="/assets/index-Bg8H1pf_.js"></script>
