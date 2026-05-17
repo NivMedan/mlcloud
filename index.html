@@ -157,16 +157,19 @@ window.__ML_SIM_STATS__ = null;
     });
     // "USA" — MUST use word-boundary regex: "usage" contains the substring "usa"!
     if (/\busa\b/i.test(q) && regs.indexOf('US') < 0) regs.push('US');
-    // "americas" → both regions
+    // "americas" / "america" → both or US region
+    // "americas" (plural) → both US and SA
     if (lq.indexOf('americas') >= 0) {
       if (regs.indexOf('US') < 0) regs.push('US');
       if (regs.indexOf('SA') < 0) regs.push('SA');
     }
-    // "US" standalone word (only when US Mentor simulator not detected, and only when the
-    //  word is truly "US" on its own — not inside "usage", "focus", "discuss", etc.)
+    // "america" (singular) → US, but only when it is NOT part of "south america" or "latin america"
+    if (/\bamerica\b/i.test(q) && !/\b(south|latin)\s+america\b/i.test(q) &&
+        lq.indexOf('americas') < 0 && regs.indexOf('US') < 0) {
+      regs.push('US');
+    }
+    // "US" standalone word (only when US Mentor simulator not detected)
     if (/\bus\b/i.test(q) && sims.indexOf('US Mentor') < 0 && regs.indexOf('US') < 0) {
-      // Extra guard: "US" should not come from "usage" (u-s-a-g-e) but \bus\b already
-      // handles that since 'a' after 's' in "usage" breaks the word boundary.
       regs.push('US');
     }
     // "SA" standalone word → South America (e.g. "SA usage", "SA region")
@@ -223,7 +226,7 @@ window.__ML_SIM_STATS__ = null;
     if (a.regs.length === 0 && a.sims.length === 0) {
       // Strip common query suffixes to isolate the name fragment
       var nameLookup = lq
-        .replace(/\s+(usage|data|stats|status|overview|info|information|report|detail).*$/, '')
+        .replace(/\s+(usage|data|stats|status|overview|info|information|report|detail|performance|analysis|summary|activity|breakdown|metrics|sessions|sites|region|country).*$/, '')
         .replace(/\bfor\s+/, '')
         .trim();
       if (nameLookup.length >= 2) {
