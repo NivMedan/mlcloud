@@ -600,6 +600,7 @@ window.__ML_SIM_STATS__ = null;
 
   // ── Query Loading Bar ──────────────────────────────────────────────────────
   var _mlBarActive = false;
+  var _mlSuppressObs = null;
 
   function _mlShowBar() {
     if (_mlBarActive) return;
@@ -632,11 +633,46 @@ window.__ML_SIM_STATS__ = null;
     track.appendChild(fill);
     wrap.appendChild(track);
     anchor.insertAdjacentElement('afterend', wrap);
+
+    // Suppress any autocomplete dropdown that appears near the input.
+    // Uses geometry: any element that renders directly below the input is the dropdown.
+    if (_mlSuppressObs) _mlSuppressObs.disconnect();
+    _mlSuppressObs = new MutationObserver(function () {
+      requestAnimationFrame(function () {
+        if (!_mlBarActive) return;
+        var inp = document.querySelector('input[placeholder*="Ask me"]') ||
+                  document.querySelector('textarea[placeholder*="Ask me"]');
+        if (!inp) return;
+        var r = inp.getBoundingClientRect();
+        if (!r.bottom) return;
+        var els = document.querySelectorAll('div, ul');
+        for (var j = 0; j < els.length; j++) {
+          var el = els[j];
+          if (el.id && el.id.indexOf('ml-') === 0) continue;
+          if (el.dataset.mlSuppressed) continue;
+          var er = el.getBoundingClientRect();
+          if (er.top  >  r.bottom - 4   &&
+              er.top  <  r.bottom + 120  &&
+              er.left >= r.left - 30     &&
+              er.width > r.width * 0.4   &&
+              el.children.length >= 2) {
+            el.style.visibility = 'hidden';
+            el.dataset.mlSuppressed = '1';
+          }
+        }
+      });
+    });
+    _mlSuppressObs.observe(document.body, { childList: true, subtree: true });
   }
 
   function _mlHideBar() {
     if (!_mlBarActive) return;
     _mlBarActive = false;
+    if (_mlSuppressObs) { _mlSuppressObs.disconnect(); _mlSuppressObs = null; }
+    document.querySelectorAll('[data-ml-suppressed]').forEach(function (el) {
+      el.style.visibility = '';
+      delete el.dataset.mlSuppressed;
+    });
     var bar = document.getElementById('ml-progress-bar');
     if (bar) bar.remove();
     var chipsBar = document.getElementById('ml-chips-bar');
@@ -672,43 +708,29 @@ window.__ML_SIM_STATS__ = null;
     input.dataset.mlChips = '1';
     _chipsInjected = false; // allow re-injection if input is replaced
 
-    // Show loading bar when user presses Enter manually.
-    // Uses capture phase so our handler fires before React's bubble-phase
-    // autocomplete listener — we close the dropdown and submit ourselves.
+    // Intercept Enter in capture phase so React's bubble-phase autocomplete
+    // handler never sees it. Show bar (which also starts the dropdown suppressor),
+    // then click the submit button directly.
     if (!input.dataset.mlBarKey) {
       input.dataset.mlBarKey = '1';
-      var _mlEnterBusy = false;
       input.addEventListener('keydown', function (e) {
-        if (_mlEnterBusy) return; // let the re-dispatched Enter through to React
         if ((e.key === 'Enter' || e.keyCode === 13) && input.value.trim()) {
-          e.stopPropagation(); // prevent React's delegation from intercepting Enter
+          e.stopPropagation(); // prevent dropdown from intercepting Enter
           e.preventDefault();
-          var val = input.value;
-          // Close autocomplete dropdown
-          input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
           _mlShowBar();
-          _mlEnterBusy = true;
           setTimeout(function () {
-            // Re-set value if Escape cleared it
-            if (!input.value.trim()) {
-              var ns = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
-              ns.call(input, val);
-              input.dispatchEvent(new Event('input', { bubbles: true }));
-            }
-            // Submit
-            input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true }));
             var submitBtn = document.querySelector('button[type="submit"]');
             if (!submitBtn) {
               var btns = document.querySelectorAll('button');
               for (var i = 0; i < btns.length; i++) {
-                if (btns[i].querySelector('svg')) { submitBtn = btns[i]; break; }
+                if (btns[i].querySelector('svg') &&
+                    !btns[i].closest('#ml-chips-bar')) { submitBtn = btns[i]; break; }
               }
             }
             if (submitBtn) submitBtn.click();
-            _mlEnterBusy = false;
           }, 30);
         }
-      }, true); // capture phase
+      }, true); // capture phase — fires before React's delegation
     }
 
     // Find a good anchor — walk up to the card/panel container
@@ -773,20 +795,12 @@ window.__ML_SIM_STATS__ = null;
         nativeSetter.call(input, chip.query);
         input.dispatchEvent(new Event('input',  { bubbles: true }));
         input.dispatchEvent(new Event('change', { bubbles: true }));
-        // Close the autocomplete dropdown immediately
-        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
         input.focus();
-        _mlShowBar();
+        _mlShowBar(); // also starts the dropdown suppressor
 
-        // Auto-submit after a brief tick so React state settles
+        // Auto-submit after a brief tick so React state settles.
+        // The MutationObserver in _mlShowBar hides any dropdown before it renders.
         setTimeout(function () {
-          // Re-set value in case Escape cleared it
-          nativeSetter.call(input, chip.query);
-          input.dispatchEvent(new Event('input',  { bubbles: true }));
-          // Submit
-          input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true }));
-          input.dispatchEvent(new KeyboardEvent('keypress',{ key: 'Enter', keyCode: 13, bubbles: true }));
-          input.dispatchEvent(new KeyboardEvent('keyup',   { key: 'Enter', keyCode: 13, bubbles: true }));
           var submitBtn = document.querySelector('button[type="submit"]') ||
             (function () {
               var btns = document.querySelectorAll('button');
