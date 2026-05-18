@@ -447,8 +447,10 @@ window.__ML_SIM_STATS__ = null;
     }
 
     // ── Intercept Claude API call
+    var _isClaudeCall = false;
     if (typeof url === 'string' && url.indexOf('api.anthropic.com/v1/messages') >= 0 &&
         opts && opts.body) {
+      _isClaudeCall = true;
       try {
         var body = JSON.parse(opts.body);
 
@@ -501,6 +503,24 @@ window.__ML_SIM_STATS__ = null;
         // ── Route through Supabase CORS proxy (Anthropic blocks browser CORS) ──
         url = 'https://isnxlpnahzggeufyqtzy.supabase.co/functions/v1/claude-proxy';
       } catch (e) { /* leave request unchanged on parse error */ }
+    }
+
+    // ── For Claude calls: intercept failures so the bundle never falls back
+    // to its built-in local Die() classifier. Any error returns a clean
+    // "unavailable" message instead of confusing hardcoded results.
+    if (_isClaudeCall) {
+      var _unavailable = JSON.stringify({
+        id: 'unavailable', type: 'message', role: 'assistant',
+        content: [{ type: 'text', text: 'The AI assistant is temporarily unavailable. Please try again in a moment.' }],
+        model: 'claude-haiku-4-5', stop_reason: 'end_turn',
+        usage: { input_tokens: 0, output_tokens: 0 }
+      });
+      return _f.call(this, url, opts).then(function (resp) {
+        if (resp.ok) return resp;
+        return new Response(_unavailable, { status: 200, headers: { 'content-type': 'application/json' } });
+      }).catch(function () {
+        return new Response(_unavailable, { status: 200, headers: { 'content-type': 'application/json' } });
+      });
     }
 
     return _f.call(this, url, opts);
