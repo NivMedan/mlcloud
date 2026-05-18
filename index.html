@@ -717,13 +717,16 @@ window.__ML_SIM_STATS__ = null;
     anchor.insertAdjacentElement('afterend', bar);
   }
 
-  // Watch for React mounting the AI input
+  // Watch for React mounting the AI input.
+  // Must defer observe() until <body> exists — this script runs in <head>.
   var _chipsObserver = new MutationObserver(function () {
     var input = document.querySelector('input[placeholder*="Ask me"]') ||
                 document.querySelector('textarea[placeholder*="Ask me"]');
     if (input && !input.dataset.mlChips) _injectChips();
   });
-  _chipsObserver.observe(document.body, { childList: true, subtree: true });
+  document.addEventListener('DOMContentLoaded', function () {
+    _chipsObserver.observe(document.body, { childList: true, subtree: true });
+  });
 
   // ── Fetch Interceptor ───────────────────────────────────────────────────────
   window.fetch = async function (url, opts) {
