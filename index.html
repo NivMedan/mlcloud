@@ -354,6 +354,164 @@ window.__ML_SIM_STATS__ = null;
     };
   }
 
+  // ── AI Visual Summary ───────────────────────────────────────────────────────
+  window.__ML_LAST_CTX__ = null;
+  var _mlVisualEl = null;   // our persistent DOM node (survives React re-renders)
+
+  function _fmtN(n) {
+    n = +n || 0;
+    if (n >= 1000000) return (n / 1000000).toFixed(1) + 'M';
+    if (n >= 1000)    return (n / 1000).toFixed(1) + 'K';
+    return String(n);
+  }
+
+  function _renderAIVisual() {
+    var ctx = window.__ML_LAST_CTX__;
+    if (!ctx) return;
+
+    // Find the bundle's "Visual Summary" section to anchor our panel next to it.
+    // The bundle renders an icon + "Visual Summary" text, so we check text nodes only.
+    var vsContainer = null;
+    var candidates = document.querySelectorAll('span, div, p, h1, h2, h3, h4, h5');
+    for (var i = 0; i < candidates.length; i++) {
+      var el = candidates[i];
+      var directText = '';
+      for (var j = 0; j < el.childNodes.length; j++) {
+        if (el.childNodes[j].nodeType === 3) directText += el.childNodes[j].textContent;
+      }
+      if (directText.trim() === 'Visual Summary') {
+        var p = el.parentElement;
+        var attempts = 0;
+        while (p && p.parentElement && attempts < 8) {
+          if (p.children.length >= 2) { vsContainer = p; break; }
+          p = p.parentElement;
+          attempts++;
+        }
+        break;
+      }
+    }
+    if (!vsContainer) { setTimeout(_renderAIVisual, 400); return; }
+
+    // If our panel doesn't exist yet, create it and insert BEFORE the bundle's section.
+    // This puts it outside React's control so re-renders won't overwrite it.
+    if (!_mlVisualEl || !document.body.contains(_mlVisualEl)) {
+      _mlVisualEl = document.createElement('div');
+      _mlVisualEl.id = 'ml-ai-visual-panel';
+      _mlVisualEl.style.cssText = 'margin-bottom:0;';
+      vsContainer.parentNode.insertBefore(_mlVisualEl, vsContainer);
+      // Hide the bundle's visual summary — ours replaces it
+      vsContainer.style.display = 'none';
+    }
+
+    var s   = ctx.summary || {};
+    var pct = s.total > 0 ? Math.round((s.online || 0) / s.total * 100) : 0;
+
+    // Decide which metric to highlight based on query intent
+    var intents   = (ctx.analysis && ctx.analysis.intents) || [];
+    var wantSites = /site|country|region|connect|offline|online|status|health/i.test(ctx.query || '');
+    var wantUsers = /user|active|adopt/i.test(ctx.query || '');
+    // Default: sessions; override when query is clearly about sites or users
+    var barMetric = wantSites ? 'sites' : (wantUsers ? 'users' : 'sessions');
+    var barLabel  = barMetric === 'sites'    ? 'SITES BY COUNTRY'
+                  : barMetric === 'users'    ? 'ACTIVE USERS BY COUNTRY (12M)'
+                  :                           'SESSIONS BY COUNTRY (12M)';
+
+    // Country/region bars — top 7 by chosen metric
+    var countries = [];
+    if (ctx.countryBreakdown) {
+      Object.keys(ctx.countryBreakdown).forEach(function (k) {
+        countries.push([k, ctx.countryBreakdown[k]]);
+      });
+      countries.sort(function (a, b) {
+        var av = barMetric === 'sites' ? a[1].total : barMetric === 'users' ? a[1].u12 : a[1].s12;
+        var bv = barMetric === 'sites' ? b[1].total : barMetric === 'users' ? b[1].u12 : b[1].s12;
+        return bv - av;
+      });
+      countries = countries.slice(0, 7);
+    }
+    var maxVal = 1;
+    countries.forEach(function (c) {
+      var v = barMetric === 'sites' ? c[1].total : barMetric === 'users' ? c[1].u12 : c[1].s12;
+      if (v > maxVal) maxVal = v;
+    });
+
+    var CARD = 'flex:1;min-width:110px;background:#f8fafc;border:1px solid #e2e8f0;' +
+               'border-radius:10px;padding:14px 16px;box-sizing:border-box;';
+
+    // Build stat cards
+    var cards = [
+      ['#3b82f6', _fmtN(s.total),                       'Total Sites'],
+      ['#22c55e', (s.online || 0) + ' (' + pct + '%)',  'Online'],
+      ['#7c3aed', _fmtN(ctx.totalS12 || 0),             'Sessions (12M)'],
+      ['#f97316', _fmtN(ctx.totalU12 || 0),             'Active Users'],
+    ];
+    if (s.offline)           cards.push(['#ef4444', s.offline, 'Offline Sites']);
+    if (s.critExp || s.warnExp) cards.push(['#f59e0b', (s.critExp||0) + '+' + (s.warnExp||0), 'Expiring']);
+
+    var html = '<div style="padding:4px 0 8px;">';
+
+    // Scope label — shows what region/filter the data represents
+    var scopeLabel = ctx.ctxType === 'global'   ? 'Global · all ' + (s.total||0) + ' sites'
+                   : ctx.ctxType === 'region'   ? (ctx.analysis && ctx.analysis.regs ? ctx.analysis.regs.join(' + ') : 'Region') + ' · ' + (s.total||0) + ' sites'
+                   : ctx.ctxType === 'customer' ? 'Customer · ' + (s.total||0) + ' sites'
+                   : (s.total||0) + ' sites';
+
+    // Header
+    html += '<div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">'
+          + '<span style="font-size:15px;font-weight:600;color:#1e293b;">📊 Visual Summary</span>'
+          + '<span style="font-size:11px;color:#94a3b8;margin-left:4px;">· ' + scopeLabel + '</span>'
+          + '</div>';
+
+    // Stat cards
+    html += '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">';
+    cards.forEach(function (c) {
+      html += '<div style="' + CARD + '">'
+            + '<div style="font-size:20px;font-weight:700;color:' + c[0] + ';">' + c[1] + '</div>'
+            + '<div style="font-size:11px;color:#64748b;margin-top:3px;">' + c[2] + '</div>'
+            + '</div>';
+    });
+    html += '</div>';
+
+    // Risk badges
+    var badges = [];
+    if (s.ghost)    badges.push(['#8b5cf6', '👻 ' + s.ghost    + ' ghost sites']);
+    if (s.lowUsage) badges.push(['#f59e0b', '⚠️ ' + s.lowUsage + ' low usage']);
+    if (s.offline)  badges.push(['#ef4444', '🔴 ' + s.offline  + ' offline']);
+    if (s.critExp)  badges.push(['#dc2626', '🔑 ' + s.critExp  + ' critical expiry']);
+    if (badges.length) {
+      html += '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;">';
+      badges.forEach(function (b) {
+        html += '<span style="background:' + b[0] + '18;border:1px solid ' + b[0] + '50;'
+              + 'color:' + b[0] + ';border-radius:20px;padding:3px 10px;font-size:11px;font-weight:500;">'
+              + b[1] + '</span>';
+      });
+      html += '</div>';
+    }
+
+    // Horizontal bar chart by country
+    if (countries.length) {
+      html += '<div style="font-size:11px;font-weight:600;color:#64748b;text-transform:uppercase;'
+            + 'letter-spacing:.06em;margin-bottom:10px;">' + barLabel + '</div>';
+      countries.forEach(function (c) {
+        var v = barMetric === 'sites' ? c[1].total : barMetric === 'users' ? c[1].u12 : c[1].s12;
+        var w = Math.max(4, Math.round(v / maxVal * 100));
+        html += '<div style="display:flex;align-items:center;gap:8px;margin-bottom:7px;">'
+              + '<div style="width:100px;font-size:12px;color:#374151;white-space:nowrap;overflow:hidden;'
+              + 'text-overflow:ellipsis;" title="' + c[0] + '">' + c[0] + '</div>'
+              + '<div style="flex:1;background:#f1f5f9;border-radius:4px;height:14px;overflow:hidden;">'
+              + '<div style="width:' + w + '%;background:linear-gradient(90deg,#3b82f6,#6366f1);'
+              + 'height:100%;border-radius:4px;"></div></div>'
+              + '<div style="width:44px;font-size:12px;font-weight:600;color:#374151;text-align:right;">'
+              + _fmtN(v) + '</div>'
+              + '</div>';
+      });
+    }
+
+    html += '</div>';
+
+    _mlVisualEl.innerHTML = html;
+  }
+
   // ── System Prompt ───────────────────────────────────────────────────────────
   var ML_PROMPT = [
     'You are the MentorLearn Intelligence Engine — an expert analytics assistant',
@@ -489,6 +647,9 @@ window.__ML_SIM_STATS__ = null;
         var ctx = null;
         if (window.__ML_SITES__ && window.__ML_SITES__.length > 0) {
           ctx = buildCtx(rawQuery || '', window.__ML_SITES__, window.__ML_SIM_STATS__ || []);
+          // Save context for visual summary — rendered after Claude responds
+          window.__ML_LAST_CTX__ = ctx;
+          window.__ML_CTX_ID__   = String(Date.now());
         }
 
         // Replace system prompt with our engine prompt + live context
@@ -541,7 +702,29 @@ window.__ML_SIM_STATS__ = null;
         usage: { input_tokens: 0, output_tokens: 0 }
       });
       return _f.call(this, url, opts).then(function (resp) {
-        if (resp.ok) return resp;
+        if (resp.ok) {
+          // Post-process: strip markdown that the bundle can't render (**bold**, ---)
+          // then trigger our visual summary once React has settled.
+          return resp.text().then(function (raw) {
+            try {
+              var data = JSON.parse(raw);
+              if (data.content && data.content[0] && data.content[0].text) {
+                data.content[0].text = data.content[0].text
+                  .replace(/\*\*([^*\n]+)\*\*/g, '$1')   // **bold** → plain
+                  .replace(/\*([^*\n]+)\*/g,   '$1')      // *italic* → plain
+                  .replace(/^---+\s*$/gm,       '')        // --- horizontal rules
+                  .replace(/\n{3,}/g,           '\n\n');   // excessive blank lines
+                setTimeout(_renderAIVisual, 600);
+                return new Response(JSON.stringify(data), {
+                  status: 200,
+                  headers: { 'content-type': 'application/json' }
+                });
+              }
+            } catch (e) {}
+            setTimeout(_renderAIVisual, 600);
+            return new Response(raw, { status: 200, headers: { 'content-type': 'application/json' } });
+          });
+        }
         return new Response(_unavailable, { status: 200, headers: { 'content-type': 'application/json' } });
       }).catch(function () {
         return new Response(_unavailable, { status: 200, headers: { 'content-type': 'application/json' } });
