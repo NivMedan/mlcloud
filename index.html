@@ -598,6 +598,133 @@ window.__ML_SIM_STATS__ = null;
     'Never invent data. If ctxType is "global" and no filter matched, state the full-DB scope clearly.',
   ].join('\n');
 
+  // ── Quick-Query Chips ───────────────────────────────────────────────────────
+  // Injects a row of clickable suggestion chips below the AI assistant input.
+  // Uses MutationObserver so it fires whenever React mounts/re-mounts the input.
+  var _CHIPS = [
+    { emoji: '🌍', label: 'Global overview',        query: 'Global overview' },
+    { emoji: '🇪🇺', label: 'EMEA performance',      query: 'EMEA usage and performance' },
+    { emoji: '🇺🇸', label: 'Americas performance',  query: 'Americas usage and performance' },
+    { emoji: '🌏', label: 'APAC overview',           query: 'APAC overview' },
+    { emoji: '🔴', label: 'Offline sites',           query: 'Which sites are offline?' },
+    { emoji: '⚠️', label: 'At-risk renewals',        query: 'Sites at risk of churn or license expiry' },
+    { emoji: '🌟', label: 'Top performers',          query: 'Top performing sites by sessions' },
+    { emoji: '📊', label: 'Sessions by region',      query: 'Sessions by region breakdown' },
+    { emoji: '👻', label: 'Ghost sites',             query: 'Ghost sites — online but no usage' },
+    { emoji: '🔑', label: 'Expiring licenses',       query: 'Sites with expiring licenses in the next 90 days' },
+  ];
+
+  var _chipsInjected = false;
+
+  function _injectChips() {
+    // Find the AI assistant textarea / input
+    var input = document.querySelector('input[placeholder*="Ask me"]') ||
+                document.querySelector('textarea[placeholder*="Ask me"]');
+    if (!input) return;
+
+    // Only inject once per input instance
+    if (input.dataset.mlChips) return;
+    input.dataset.mlChips = '1';
+    _chipsInjected = false; // allow re-injection if input is replaced
+
+    // Find a good anchor — walk up to the card/panel container
+    var anchor = input.closest('div[class]') || input.parentElement;
+    // Walk up a couple more levels to get outside the input row
+    for (var i = 0; i < 4; i++) {
+      if (anchor && anchor.parentElement) anchor = anchor.parentElement;
+    }
+    if (!anchor) return;
+
+    // Remove any previous chips bar
+    var old = document.getElementById('ml-chips-bar');
+    if (old) old.remove();
+
+    var bar = document.createElement('div');
+    bar.id = 'ml-chips-bar';
+    bar.style.cssText = [
+      'display:flex',
+      'flex-wrap:wrap',
+      'gap:8px',
+      'padding:12px 16px 4px',
+      'margin-top:-8px',
+    ].join(';');
+
+    _CHIPS.forEach(function (chip) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.style.cssText = [
+        'display:inline-flex',
+        'align-items:center',
+        'gap:5px',
+        'padding:6px 13px',
+        'border-radius:20px',
+        'border:1px solid #cbd5e1',
+        'background:#f8fafc',
+        'color:#374151',
+        'font-size:12.5px',
+        'font-weight:500',
+        'cursor:pointer',
+        'white-space:nowrap',
+        'transition:background .15s,border-color .15s,color .15s',
+        'font-family:inherit',
+      ].join(';');
+      btn.innerHTML = '<span>' + chip.emoji + '</span><span>' + chip.label + '</span>';
+
+      btn.addEventListener('mouseenter', function () {
+        btn.style.background    = '#eff6ff';
+        btn.style.borderColor   = '#93c5fd';
+        btn.style.color         = '#1d4ed8';
+      });
+      btn.addEventListener('mouseleave', function () {
+        btn.style.background    = '#f8fafc';
+        btn.style.borderColor   = '#cbd5e1';
+        btn.style.color         = '#374151';
+      });
+
+      btn.addEventListener('click', function () {
+        // Set value via React's internal setter so the controlled component updates
+        var nativeSetter = Object.getOwnPropertyDescriptor(
+          window.HTMLInputElement.prototype, 'value'
+        ).set;
+        nativeSetter.call(input, chip.query);
+        input.dispatchEvent(new Event('input',  { bubbles: true }));
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+        input.focus();
+
+        // Auto-submit after a brief tick so React state settles
+        setTimeout(function () {
+          // Try pressing Enter on the input
+          input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true }));
+          input.dispatchEvent(new KeyboardEvent('keypress',{ key: 'Enter', keyCode: 13, bubbles: true }));
+          input.dispatchEvent(new KeyboardEvent('keyup',   { key: 'Enter', keyCode: 13, bubbles: true }));
+
+          // Also click the submit button as a fallback
+          var submitBtn = document.querySelector('button[type="submit"]') ||
+            (function () {
+              var btns = document.querySelectorAll('button');
+              for (var i = 0; i < btns.length; i++) {
+                if (btns[i].querySelector('svg') && btns[i] !== btn) return btns[i];
+              }
+            })();
+          if (submitBtn) submitBtn.click();
+        }, 60);
+      });
+
+      bar.appendChild(btn);
+    });
+
+    // Insert after the input's closest containing block
+    anchor.insertAdjacentElement('afterend', bar);
+  }
+
+  // Watch for React mounting the AI input
+  var _chipsObserver = new MutationObserver(function () {
+    var input = document.querySelector('input[placeholder*="Ask me"]') ||
+                document.querySelector('textarea[placeholder*="Ask me"]');
+    if (input && !input.dataset.mlChips) _injectChips();
+  });
+  _chipsObserver.observe(document.body, { childList: true, subtree: true });
+
   // ── Fetch Interceptor ───────────────────────────────────────────────────────
   window.fetch = async function (url, opts) {
 
