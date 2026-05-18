@@ -672,12 +672,43 @@ window.__ML_SIM_STATS__ = null;
     input.dataset.mlChips = '1';
     _chipsInjected = false; // allow re-injection if input is replaced
 
-    // Show loading bar when user presses Enter manually
+    // Show loading bar when user presses Enter manually.
+    // Uses capture phase so our handler fires before React's bubble-phase
+    // autocomplete listener — we close the dropdown and submit ourselves.
     if (!input.dataset.mlBarKey) {
       input.dataset.mlBarKey = '1';
+      var _mlEnterBusy = false;
       input.addEventListener('keydown', function (e) {
-        if ((e.key === 'Enter' || e.keyCode === 13) && input.value.trim()) _mlShowBar();
-      });
+        if (_mlEnterBusy) return; // let the re-dispatched Enter through to React
+        if ((e.key === 'Enter' || e.keyCode === 13) && input.value.trim()) {
+          e.stopPropagation(); // prevent React's delegation from intercepting Enter
+          e.preventDefault();
+          var val = input.value;
+          // Close autocomplete dropdown
+          input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
+          _mlShowBar();
+          _mlEnterBusy = true;
+          setTimeout(function () {
+            // Re-set value if Escape cleared it
+            if (!input.value.trim()) {
+              var ns = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+              ns.call(input, val);
+              input.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+            // Submit
+            input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true }));
+            var submitBtn = document.querySelector('button[type="submit"]');
+            if (!submitBtn) {
+              var btns = document.querySelectorAll('button');
+              for (var i = 0; i < btns.length; i++) {
+                if (btns[i].querySelector('svg')) { submitBtn = btns[i]; break; }
+              }
+            }
+            if (submitBtn) submitBtn.click();
+            _mlEnterBusy = false;
+          }, 30);
+        }
+      }, true); // capture phase
     }
 
     // Find a good anchor — walk up to the card/panel container
@@ -742,17 +773,20 @@ window.__ML_SIM_STATS__ = null;
         nativeSetter.call(input, chip.query);
         input.dispatchEvent(new Event('input',  { bubbles: true }));
         input.dispatchEvent(new Event('change', { bubbles: true }));
+        // Close the autocomplete dropdown immediately
+        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
         input.focus();
         _mlShowBar();
 
         // Auto-submit after a brief tick so React state settles
         setTimeout(function () {
-          // Try pressing Enter on the input
+          // Re-set value in case Escape cleared it
+          nativeSetter.call(input, chip.query);
+          input.dispatchEvent(new Event('input',  { bubbles: true }));
+          // Submit
           input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true }));
           input.dispatchEvent(new KeyboardEvent('keypress',{ key: 'Enter', keyCode: 13, bubbles: true }));
           input.dispatchEvent(new KeyboardEvent('keyup',   { key: 'Enter', keyCode: 13, bubbles: true }));
-
-          // Also click the submit button as a fallback
           var submitBtn = document.querySelector('button[type="submit"]') ||
             (function () {
               var btns = document.querySelectorAll('button');
