@@ -493,8 +493,18 @@ window.__ML_SIM_STATS__ = null;
         // Embed the API key in the body so the proxy can use it even if headers
         // are stripped by Supabase's gateway. The proxy removes _ak before
         // forwarding to Anthropic.
-        var newHeaders = Object.assign({}, opts.headers || {});
-        var ak = (newHeaders['x-api-key'] || '').trim();
+        // NOTE: opts.headers may be a Headers instance (not a plain object),
+        // so Object.assign won't copy entries — iterate explicitly instead.
+        var newHeaders = {};
+        if (opts.headers) {
+          if (typeof opts.headers.forEach === 'function') {
+            opts.headers.forEach(function (v, k) { newHeaders[k] = v; });
+          } else {
+            newHeaders = Object.assign({}, opts.headers);
+          }
+        }
+        // Fall back to window.__ANTHROPIC_KEY__ if header not found
+        var ak = (newHeaders['x-api-key'] || window.__ANTHROPIC_KEY__ || '').trim();
         if (ak) body._ak = ak;
         // Remove the dangerous-direct-browser-clients header — not needed via proxy
         delete newHeaders['anthropic-dangerous-direct-browser-clients'];
