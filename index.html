@@ -488,10 +488,12 @@ window.__ML_SIM_STATS__ = null;
         if (body.model && body.model.indexOf('haiku') >= 0) body.model = 'claude-haiku-4-5';
         if (!body.max_tokens || body.max_tokens < 2048) body.max_tokens = 2048;
 
-        // Trim API key — the CI/CD secret injection can leave a trailing space
-        // which makes Anthropic reject the request with 401.
+        // Embed the API key in the body so the proxy can use it even if headers
+        // are stripped by Supabase's gateway. The proxy removes _ak before
+        // forwarding to Anthropic.
         var newHeaders = Object.assign({}, opts.headers || {});
-        if (newHeaders['x-api-key']) newHeaders['x-api-key'] = newHeaders['x-api-key'].trim();
+        var ak = (newHeaders['x-api-key'] || '').trim();
+        if (ak) body._ak = ak;
         // Remove the dangerous-direct-browser-clients header — not needed via proxy
         delete newHeaders['anthropic-dangerous-direct-browser-clients'];
         opts = Object.assign({}, opts, { headers: newHeaders, body: JSON.stringify(body) });
