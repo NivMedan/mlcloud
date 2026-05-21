@@ -1,4 +1,4 @@
-name: Deploy with API Key
+﻿name: Deploy with API Key
 
 on:
   push:
@@ -21,7 +21,7 @@ jobs:
 
       - name: Inject Anthropic API Key
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ML_CLOUD_DASHBOARD }}
         run: |
           sed -i "s|window.__ANTHROPIC_KEY__=\"[^\"]*\"|window.__ANTHROPIC_KEY__=\"${ANTHROPIC_API_KEY}\"|g" index.html
 
