@@ -365,6 +365,44 @@ window.__ML_SIM_STATS__ = null;
     return String(n);
   }
 
+  // Hide bundle sections (Relevant Sites / Suggested Actions) that are only
+  // meaningful for a single-site or customer query.  For global / region queries
+  // the bundle picks an arbitrary site from the context and shows it — misleading.
+  function _mlHideIrrelevantSections(ctx) {
+    var shouldHide = (ctx.ctxType === 'global' || ctx.ctxType === 'region');
+    var TARGETS = ['Relevant Sites', 'Suggested Actions'];
+
+    var candidates = document.querySelectorAll('span, p, div, h2, h3, h4, h5');
+    for (var i = 0; i < candidates.length; i++) {
+      var el = candidates[i];
+      // Only match elements whose *direct* text is exactly the target label
+      var txt = '';
+      for (var j = 0; j < el.childNodes.length; j++) {
+        if (el.childNodes[j].nodeType === 3) txt += el.childNodes[j].textContent;
+      }
+      if (TARGETS.indexOf(txt.trim()) < 0) continue;
+
+      // Walk up to the section container: stop at the first ancestor that has
+      // siblings (i.e. it is one peer section among several — not just a wrapper).
+      var wrapper = el.parentElement;
+      for (var k = 0; k < 8 && wrapper && wrapper !== document.body; k++) {
+        var par = wrapper.parentElement;
+        if (par && par.children.length >= 2) {
+          // wrapper is a sibling section — this is what we want to show/hide
+          if (shouldHide) {
+            wrapper.style.display = 'none';
+            wrapper.dataset.mlScopeHidden = '1';
+          } else if (wrapper.dataset.mlScopeHidden) {
+            wrapper.style.display = '';
+            delete wrapper.dataset.mlScopeHidden;
+          }
+          break;
+        }
+        wrapper = par;
+      }
+    }
+  }
+
   function _renderAIVisual() {
     var ctx = window.__ML_LAST_CTX__;
     if (!ctx) return;
@@ -510,6 +548,12 @@ window.__ML_SIM_STATS__ = null;
     html += '</div>';
 
     _mlVisualEl.innerHTML = html;
+
+    // Hide Relevant Sites / Suggested Actions for non-site-specific queries
+    _mlHideIrrelevantSections(ctx);
+    // Re-check after React may re-render (brief window)
+    setTimeout(function () { _mlHideIrrelevantSections(ctx); }, 400);
+    setTimeout(function () { _mlHideIrrelevantSections(ctx); }, 1200);
   }
 
   // ── System Prompt ───────────────────────────────────────────────────────────
