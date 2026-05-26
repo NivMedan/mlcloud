@@ -1,0 +1,10 @@
+name = "claude-proxy"
+main = "cloudflare/worker.js"
+compatibility_date = "2024-01-01"
+
+[vars]
+# Non-secret config vars (if needed in future)
+# ALLOWED_ORIGIN = "https://mldashboard.mentorlearn.com"
+
+# ANTHROPIC_API_KEY is stored as a Cloudflare secret (not here):
+# wrangler secret put ANTHROPIC_API_KEY

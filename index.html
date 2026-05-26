@@ -958,7 +958,7 @@ window.__ML_SIM_STATS__ = null;
         opts = Object.assign({}, opts, { headers: newHeaders, body: JSON.stringify(body) });
 
         // ── Route through Supabase CORS proxy (Anthropic blocks browser CORS) ──
-        url = 'https://isnxlpnahzggeufyqtzy.supabase.co/functions/v1/claude-proxy';
+        url = 'https://claude-proxy.surgicalscience.workers.dev';
       } catch (e) { /* leave request unchanged on parse error */ }
     }
 
