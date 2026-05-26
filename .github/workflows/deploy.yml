@@ -19,12 +19,6 @@ jobs:
           ref: source
           fetch-depth: 0
 
-      - name: Inject Anthropic API Key
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ML_CLOUD_DASHBOARD }}
-        run: |
-          sed -i "s|window.__ANTHROPIC_KEY__=\"[^\"]*\"|window.__ANTHROPIC_KEY__=\"${ANTHROPIC_API_KEY}\"|g" index.html
-
       - name: Set Supabase API Key Secret
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
