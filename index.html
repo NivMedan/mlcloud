@@ -223,13 +223,17 @@ window.__ML_SIM_STATS__ = null;
     }
 
     // ── 2. Site / customer lookup (only when no region or simulator detected)
-    if (a.regs.length === 0 && a.sims.length === 0) {
+    // Reserved global-scope terms — never match against site/customer names
+    var GLOBAL_TERMS = ['global','all','worldwide','ww','every','total','overall','full','complete','all sites','all customers','entire'];
+    var isGlobalQuery = GLOBAL_TERMS.some(function(t) { return lq === t || lq.indexOf(t) === 0 || lq.indexOf(' ' + t) >= 0; });
+
+    if (!isGlobalQuery && a.regs.length === 0 && a.sims.length === 0) {
       // Strip common query suffixes to isolate the name fragment
       var nameLookup = lq
         .replace(/\s+(usage|data|stats|status|overview|info|information|report|detail|performance|analysis|summary|activity|breakdown|metrics|sessions|sites|region|country).*$/, '')
         .replace(/\bfor\s+/, '')
         .trim();
-      if (nameLookup.length >= 2) {
+      if (nameLookup.length >= 2 && !GLOBAL_TERMS.some(function(t) { return nameLookup === t; })) {
         var byName = sites.filter(function (s) {
           return s.siteName.toLowerCase() === nameLookup ||
                  s.siteName.toLowerCase().indexOf(nameLookup) >= 0;
