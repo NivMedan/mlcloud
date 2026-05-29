@@ -1,5 +1,11 @@
 import pandas as pd, os, json, datetime, sys
 
+# Ensure stdout/stderr use UTF-8 on Windows (prevents UnicodeEncodeError from the · character in timestamps)
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+if hasattr(sys.stderr, 'reconfigure'):
+    sys.stderr.reconfigure(encoding='utf-8', errors='replace')
+
 DEST_DIR = r"C:\Users\Niv.Medan\OneDrive - Surgical Science Sweden AB\Documents\Claude\BackOffice Tools\Cloud Dashboard\data"
 REGIONS = [
     ("Europe", "Europe", "Europe"),
