@@ -86,3 +86,115 @@ with open(last_updated_path, "w") as f:
     json.dump(meta, f)
 print(f"Timestamp written: {timestamp}")
 print(f"STATUS: updated — {len(sites)} sites, {len(sims)} sim rows")
+
+# ---------------------------------------------------------------------------
+# Cloud Adoption Tracking — append monthly delta to adoption_history.json
+# "adopted" = NumSessionsLastMonth > 0  (matches dashboard "Active Sites" definition)
+# ---------------------------------------------------------------------------
+ADOPTION_PATH = os.path.join(DEST_DIR, "adoption_history.json")
+
+def _is_online(val):
+    if isinstance(val, bool): return val
+    if isinstance(val, (int, float)): return bool(val)
+    return str(val).strip().lower() in ('true', 'yes', '1', 'online')
+
+# Load or initialise
+if os.path.exists(ADOPTION_PATH):
+    with open(ADOPTION_PATH, encoding='utf-8') as f:
+        adoption = json.load(f)
+else:
+    adoption = {"records": [], "last_known_state": {}}
+
+last_known    = adoption.get("last_known_state", {})
+current_month = datetime.datetime.now().strftime("%Y-%m")
+snapshot_date = datetime.datetime.now().strftime("%Y-%m-%d")
+
+# Build current state dict from the freshly generated sites DataFrame
+# "adopted" matches the dashboard "Active Sites" definition:
+#   SiteType == "Customer Education" AND IsOnline AND NumSessionsOnServerLast12Month > 0
+current_state = {}
+for _, row in sites.iterrows():
+    sid = str(row.get("SiteName", "")).strip()
+    if not sid:
+        continue
+    online     = _is_online(row.get("IsOnline", False))
+    slm        = int(row.get("NumSessionsLastMonth", 0) or 0)
+    s12m       = int(row.get("NumSessionsOnServerLast12Month", 0) or 0)
+    site_type  = str(row.get("SiteType", "")).strip()
+    is_cust_ed = site_type == "Customer Education"
+    current_state[sid] = {
+        "online":      online,
+        "sessions_lm": slm,
+        "adopted":     is_cust_ed and online and s12m > 0,  # matches dashboard Active Sites
+        "customer":    str(row.get("Customer", "")),
+        "country":     str(row.get("Country",  "")),
+        "region":      str(row.get("WRegion",   "")),
+    }
+
+def _make_last_known(state, prev_known, month):
+    """Build a new last_known_state, preserving first_seen dates."""
+    result = {}
+    for sid, info in state.items():
+        prev = prev_known.get(sid, {})
+        result[sid] = {
+            "online":      info["online"],
+            "sessions_lm": info["sessions_lm"],
+            "adopted":     info["adopted"],
+            "first_seen":  prev.get("first_seen", month),
+        }
+    return result
+
+if not last_known:
+    # First run — establish baseline, no delta recorded yet
+    adoption["last_known_state"] = _make_last_known(current_state, {}, current_month)
+    print(f"Adoption: baseline set ({len(current_state)} sites). Deltas start next run.")
+else:
+    # New sites: came online AND not seen before
+    new_sites = [
+        {"siteId": sid, "customer": info["customer"],
+         "country": info["country"], "region": info["region"],
+         "sessions_lm": info["sessions_lm"]}
+        for sid, info in current_state.items()
+        if sid not in last_known and info["online"]
+    ]
+
+    # Newly adopted: existed before as not-adopted, now has sessions
+    newly_adopted = [
+        {"siteId": sid, "customer": info["customer"],
+         "country": info["country"], "region": info["region"],
+         "sessions_lm": info["sessions_lm"],
+         "first_seen": last_known[sid].get("first_seen", current_month)}
+        for sid, info in current_state.items()
+        if sid in last_known
+        and not last_known[sid].get("adopted", False)
+        and info["adopted"]
+    ]
+
+    record = {
+        "month":         current_month,
+        "snapshot_date": snapshot_date,
+        "new_sites":     new_sites,
+        "newly_adopted": newly_adopted,
+        "totals": {
+            "sites":            len(current_state),
+            "online":           sum(1 for s in current_state.values() if s["online"]),
+            "adopted":          sum(1 for s in current_state.values() if s["adopted"]),
+            "new_count":        len(new_sites),
+            "activated_count":  len(newly_adopted),
+        },
+    }
+
+    existing = next((i for i, r in enumerate(adoption["records"])
+                     if r.get("month") == current_month), None)
+    if existing is not None:
+        adoption["records"][existing] = record
+        print(f"Adoption: updated {current_month} — {len(new_sites)} new, {len(newly_adopted)} activated")
+    else:
+        adoption["records"].append(record)
+        print(f"Adoption: appended {current_month} — {len(new_sites)} new, {len(newly_adopted)} activated")
+
+    adoption["last_known_state"] = _make_last_known(current_state, last_known, current_month)
+
+with open(ADOPTION_PATH, "w", encoding='utf-8') as f:
+    json.dump(adoption, f, indent=2)
+print(f"Adoption history saved: {len(adoption['records'])} record(s)")
