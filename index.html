@@ -8,6 +8,8 @@
     <meta name="author" content="MentorLearn" />
     <meta name="keywords" content="medical simulation, healthcare training, analytics dashboard, site statistics, MentorLearn, cloud portal" />
 
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,400,0,0" rel="stylesheet" />
+
     <meta property="og:title" content="MentorLearn Cloud Portal" />
     <meta property="og:description" content="MentorLearn Cloud data portal — live usage insights and customer analytics worldwide." />
     <meta property="og:type" content="website" />
@@ -500,7 +502,8 @@ window.__ML_SIM_STATS__ = null;
 
     // Header
     html += '<div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">'
-          + '<span style="font-size:15px;font-weight:600;color:#1e293b;">📊 Visual Summary</span>'
+          + '<span class="material-symbols-outlined" style="font-size:16px;color:#475569;vertical-align:middle;margin-right:5px;">bar_chart</span>'
+          + '<span style="font-size:15px;font-weight:600;color:#1e293b;">Visual Summary</span>'
           + '<span style="font-size:11px;color:#94a3b8;margin-left:4px;">· ' + scopeLabel + '</span>'
           + '</div>';
 
@@ -731,16 +734,16 @@ window.__ML_SIM_STATS__ = null;
   // Injects a row of clickable suggestion chips below the AI assistant input.
   // Uses MutationObserver so it fires whenever React mounts/re-mounts the input.
   var _CHIPS = [
-    { emoji: '🌍', label: 'Global overview',        query: 'Global overview' },
-    { emoji: '🇪🇺', label: 'EMEA performance',      query: 'EMEA usage and performance' },
-    { emoji: '🇺🇸', label: 'Americas performance',  query: 'Americas usage and performance' },
-    { emoji: '🌏', label: 'APAC overview',           query: 'APAC overview' },
-    { emoji: '🔴', label: 'Offline sites',           query: 'Which sites are offline?' },
-    { emoji: '⚠️', label: 'At-risk renewals',        query: 'Sites at risk of churn or license expiry' },
-    { emoji: '🌟', label: 'Top performers',          query: 'Top performing sites by sessions' },
-    { emoji: '📊', label: 'Sessions by region',      query: 'Sessions by region breakdown' },
-    { emoji: '👻', label: 'Ghost sites',             query: 'Ghost sites — online but no usage' },
-    { emoji: '🔑', label: 'Expiring licenses',       query: 'Sites with expiring licenses in the next 90 days' },
+    { emoji: 'public',           label: 'Global overview',        query: 'Global overview' },
+    { emoji: 'language',         label: 'EMEA performance',       query: 'EMEA usage and performance' },
+    { emoji: 'map',              label: 'Americas performance',   query: 'Americas usage and performance' },
+    { emoji: 'travel_explore',   label: 'APAC overview',          query: 'APAC overview' },
+    { emoji: 'cloud_off',        label: 'Offline sites',          query: 'Which sites are offline?' },
+    { emoji: 'warning',          label: 'At-risk renewals',       query: 'Sites at risk of churn or license expiry' },
+    { emoji: 'star',             label: 'Top performers',         query: 'Top performing sites by sessions' },
+    { emoji: 'bar_chart',        label: 'Sessions by region',     query: 'Sessions by region breakdown' },
+    { emoji: 'visibility_off',   label: 'Ghost sites',            query: 'Ghost sites — online but no usage' },
+    { emoji: 'vpn_key',          label: 'Expiring licenses',      query: 'Sites with expiring licenses in the next 90 days' },
   ];
 
   var _chipsInjected = false;
@@ -822,7 +825,7 @@ window.__ML_SIM_STATS__ = null;
         'transition:background .15s,border-color .15s,color .15s',
         'font-family:inherit',
       ].join(';');
-      btn.innerHTML = '<span>' + chip.emoji + '</span><span>' + chip.label + '</span>';
+      btn.innerHTML = '<span class="material-symbols-outlined" style="font-size:15px;line-height:1;">' + chip.emoji + '</span><span>' + chip.label + '</span>';
 
       btn.addEventListener('mouseenter', function () {
         btn.style.background    = '#eff6ff';
@@ -1146,11 +1149,15 @@ window.__ML_SIM_STATS__ = null;
 
     bar.innerHTML =
       '<button id="ml-btn-dashboard" onclick="_mlSwitchTab(\'dashboard\')" style="' +
+        'display:inline-flex;align-items:center;gap:6px;' +
         'padding:7px 16px;border-radius:8px;border:none;cursor:pointer;font-size:13px;font-weight:600;' +
-        'background:#3b82f6;color:#fff;transition:background .15s;">📊 Dashboard</button>' +
+        'background:#3b82f6;color:#fff;transition:background .15s;">' +
+        '<span class="material-symbols-outlined" style="font-size:17px;line-height:1;">grid_view</span>Dashboard</button>' +
       '<button id="ml-btn-adoption" onclick="_mlSwitchTab(\'adoption\')" style="' +
+        'display:inline-flex;align-items:center;gap:6px;' +
         'padding:7px 16px;border-radius:8px;border:none;cursor:pointer;font-size:13px;font-weight:500;' +
-        'background:transparent;color:#64748b;transition:background .15s,color .15s;">🌱 Cloud Adoption</button>' +
+        'background:transparent;color:#64748b;transition:background .15s,color .15s;">' +
+        '<span class="material-symbols-outlined" style="font-size:17px;line-height:1;">trending_up</span>Cloud Adoption</button>' +
       trendHtml;
 
     document.body.insertBefore(bar, document.body.firstChild);
@@ -1197,22 +1204,15 @@ window.__ML_SIM_STATS__ = null;
 
     var records = (_adoptionData && _adoptionData.records) ? _adoptionData.records : [];
 
-    // ── No data yet ──
-    if (records.length === 0) {
-      panel.innerHTML =
-        '<div style="text-align:center;padding:80px 20px;color:#94a3b8;">' +
-        '<div style="font-size:40px;margin-bottom:16px;">🌱</div>' +
-        '<div style="font-size:20px;font-weight:600;color:#475569;margin-bottom:8px;">Tracking starts after the next data update</div>' +
-        '<div style="font-size:14px;">The adoption tracker compares each CSV snapshot to the previous one.<br>' +
-        'Once the regen script runs twice, monthly deltas will appear here.</div>' +
-        '</div>';
-      return;
-    }
+    // ── Derive totals: from latest record if exists, else from last_known_state baseline ──
+    var lks = (_adoptionData && _adoptionData.last_known_state) ? _adoptionData.last_known_state : {};
+    var lksVals = Object.values(lks);
+    var baselineSites   = lksVals.length;
+    var baselineAdopted = lksVals.filter(function(s){return s.adopted;}).length;
 
-    // ── Current month summary ──
-    var latest  = records[records.length - 1];
+    var latest  = records.length > 0 ? records[records.length - 1] : null;
     var prev    = records.length > 1 ? records[records.length - 2] : null;
-    var tot     = latest.totals || {};
+    var tot     = latest ? (latest.totals || {}) : { new_count:0, activated_count:0, adopted: baselineAdopted, sites: baselineSites };
     var prevTot = prev ? (prev.totals || {}) : {};
 
     function _delta(curr, prevVal) {
@@ -1280,57 +1280,87 @@ window.__ML_SIM_STATS__ = null;
       }).join('');
     }
 
+    var monthLabel = latest ? _fmtMonth(latest.month) : '';
+
     panel.innerHTML =
       // ── Header ──
-      '<div style="margin-bottom:24px;">' +
-        '<h2 style="font-size:22px;font-weight:700;color:#1e293b;margin:0 0 4px;">🌱 Cloud Adoption Tracker</h2>' +
-        '<p style="font-size:13px;color:#64748b;margin:0;">Monthly tracking of new sites coming online and formerly idle sites with active usage.</p>' +
+      '<div style="display:flex;align-items:center;gap:12px;margin-bottom:24px;">' +
+        '<span class="material-symbols-outlined" style="font-size:28px;color:#3b82f6;">trending_up</span>' +
+        '<div>' +
+          '<h2 style="font-size:22px;font-weight:700;color:#1e293b;margin:0 0 2px;">Cloud Adoption Tracker</h2>' +
+          '<p style="font-size:13px;color:#64748b;margin:0;">Monthly tracking of new sites coming online and formerly idle sites becoming active.</p>' +
+        '</div>' +
       '</div>' +
 
       // ── Stat cards ──
       '<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:28px;">' +
         '<div style="' + CARD + '">' +
-          '<div style="font-size:24px;font-weight:700;color:#3b82f6;">' + (tot.new_count || 0) +
+          '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">' +
+            '<span class="material-symbols-outlined" style="font-size:20px;color:#3b82f6;">add_circle</span>' +
+            '<span style="font-size:12px;font-weight:500;color:#64748b;">New Sites' + (monthLabel ? ' · ' + monthLabel : '') + '</span>' +
+          '</div>' +
+          '<div style="font-size:28px;font-weight:700;color:#3b82f6;">' + (tot.new_count || 0) +
             _delta(tot.new_count, prevTot.new_count) + '</div>' +
-          '<div style="font-size:12px;color:#64748b;margin-top:4px;">New Sites · ' + _fmtMonth(latest.month) + '</div>' +
         '</div>' +
         '<div style="' + CARD + '">' +
-          '<div style="font-size:24px;font-weight:700;color:#16a34a;">' + (tot.activated_count || 0) +
+          '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">' +
+            '<span class="material-symbols-outlined" style="font-size:20px;color:#16a34a;">rocket_launch</span>' +
+            '<span style="font-size:12px;font-weight:500;color:#64748b;">Activated' + (monthLabel ? ' · ' + monthLabel : '') + '</span>' +
+          '</div>' +
+          '<div style="font-size:28px;font-weight:700;color:#16a34a;">' + (tot.activated_count || 0) +
             _delta(tot.activated_count, prevTot.activated_count) + '</div>' +
-          '<div style="font-size:12px;color:#64748b;margin-top:4px;">Activated · ' + _fmtMonth(latest.month) + '</div>' +
         '</div>' +
         '<div style="' + CARD + '">' +
-          '<div style="font-size:24px;font-weight:700;color:#7c3aed;">' + (tot.adopted || 0) +
+          '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">' +
+            '<span class="material-symbols-outlined" style="font-size:20px;color:#7c3aed;">electric_bolt</span>' +
+            '<span style="font-size:12px;font-weight:500;color:#64748b;">Total Active Sites</span>' +
+          '</div>' +
+          '<div style="font-size:28px;font-weight:700;color:#7c3aed;">' + (tot.adopted || 0) +
             _delta(tot.adopted, prevTot.adopted) + '</div>' +
-          '<div style="font-size:12px;color:#64748b;margin-top:4px;">Total Active Sites</div>' +
         '</div>' +
         '<div style="' + CARD + '">' +
-          '<div style="font-size:24px;font-weight:700;color:#0ea5e9;">' + (tot.sites || 0) + '</div>' +
-          '<div style="font-size:12px;color:#64748b;margin-top:4px;">Total Sites in Platform</div>' +
+          '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">' +
+            '<span class="material-symbols-outlined" style="font-size:20px;color:#0ea5e9;">cloud</span>' +
+            '<span style="font-size:12px;font-weight:500;color:#64748b;">Total Sites in Platform</span>' +
+          '</div>' +
+          '<div style="font-size:28px;font-weight:700;color:#0ea5e9;">' + (tot.sites || 0) + '</div>' +
         '</div>' +
       '</div>' +
 
-      // ── Monthly trend chart ──
-      '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:20px;margin-bottom:24px;">' +
-        '<div style="font-size:14px;font-weight:600;color:#1e293b;margin-bottom:16px;">📈 Monthly Trend</div>' +
-        '<div style="display:flex;gap:16px;margin-bottom:14px;font-size:11px;color:#64748b;">' +
-          '<span><span style="display:inline-block;width:10px;height:10px;background:#3b82f6;border-radius:2px;margin-right:4px;"></span>New sites</span>' +
-          '<span><span style="display:inline-block;width:10px;height:10px;background:#16a34a;border-radius:2px;margin-right:4px;"></span>Activated</span>' +
-        '</div>' +
-        chartRows +
-      '</div>' +
+      // ── Monthly trend chart (only shown when there is history) ──
+      (records.length > 0
+        ? '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:20px;margin-bottom:24px;">' +
+            '<div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;">' +
+              '<span class="material-symbols-outlined" style="font-size:20px;color:#475569;">bar_chart</span>' +
+              '<span style="font-size:14px;font-weight:600;color:#1e293b;">Monthly Trend</span>' +
+            '</div>' +
+            '<div style="display:flex;gap:16px;margin-bottom:14px;font-size:11px;color:#64748b;">' +
+              '<span><span style="display:inline-block;width:10px;height:10px;background:#3b82f6;border-radius:2px;margin-right:4px;"></span>New sites</span>' +
+              '<span><span style="display:inline-block;width:10px;height:10px;background:#16a34a;border-radius:2px;margin-right:4px;"></span>Activated</span>' +
+            '</div>' +
+            chartRows +
+          '</div>'
+        : '') +
 
       // ── Site lists side by side ──
-      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">' +
-        '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:20px;">' +
-          '<div style="font-size:14px;font-weight:600;color:#1e293b;margin-bottom:12px;">🆕 New Sites This Month</div>' +
-          _siteList(latest.new_sites, 'No new sites this month.') +
-        '</div>' +
-        '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:20px;">' +
-          '<div style="font-size:14px;font-weight:600;color:#1e293b;margin-bottom:12px;">✅ Activated This Month</div>' +
-          _siteList(latest.newly_adopted, 'No newly activated sites this month.') +
-        '</div>' +
-      '</div>';
+      (latest
+        ? '<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">' +
+            '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:20px;">' +
+              '<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">' +
+                '<span class="material-symbols-outlined" style="font-size:18px;color:#3b82f6;">add_location_alt</span>' +
+                '<span style="font-size:14px;font-weight:600;color:#1e293b;">New Sites This Month</span>' +
+              '</div>' +
+              _siteList(latest.new_sites, 'No new sites this month.') +
+            '</div>' +
+            '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:20px;">' +
+              '<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">' +
+                '<span class="material-symbols-outlined" style="font-size:18px;color:#16a34a;">check_circle</span>' +
+                '<span style="font-size:14px;font-weight:600;color:#1e293b;">Activated This Month</span>' +
+              '</div>' +
+              _siteList(latest.newly_adopted, 'No newly activated sites this month.') +
+            '</div>' +
+          '</div>'
+        : '');
   }
 
   // Re-render if data arrives late (race condition guard)
