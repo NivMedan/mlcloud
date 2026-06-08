@@ -1216,6 +1216,7 @@ window.__ML_SIM_STATS__ = null;
     var prevTot = prev ? (prev.totals || {}) : {};
 
     function _delta(curr, prevVal) {
+      if (prevVal === undefined || prevVal === null) return ''; // no previous record — don't show delta
       var d = (curr || 0) - (prevVal || 0);
       if (d > 0) return '<span style="color:#16a34a;font-size:11px;"> ▲' + d + '</span>';
       if (d < 0) return '<span style="color:#dc2626;font-size:11px;"> ▼' + Math.abs(d) + '</span>';
