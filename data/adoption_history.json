@@ -2,181 +2,19 @@
   "records": [
     {
       "month": "2026-06",
-      "snapshot_date": "2026-06-08",
+      "snapshot_date": "2026-06-23",
       "new_sites": [],
       "newly_adopted": [],
       "totals": {
         "sites": 351,
         "online": 232,
-        "adopted": 125,
+        "adopted": 127,
         "new_count": 0,
         "activated_count": 0
       }
     }
   ],
   "last_known_state": {
-    "1LFUK": {
-      "online": false,
-      "sessions_lm": 0,
-      "adopted": false,
-      "first_seen": "2026-05"
-    },
-    "1stOrthopedic": {
-      "online": true,
-      "sessions_lm": 688,
-      "adopted": true,
-      "first_seen": "2026-05"
-    },
-    "abslab": {
-      "online": true,
-      "sessions_lm": 0,
-      "adopted": false,
-      "first_seen": "2026-05"
-    },
-    "AGH": {
-      "online": false,
-      "sessions_lm": 0,
-      "adopted": false,
-      "first_seen": "2026-05"
-    },
-    "aphp-st-antoine": {
-      "online": true,
-      "sessions_lm": 0,
-      "adopted": false,
-      "first_seen": "2026-05"
-    },
-    "APSC": {
-      "online": true,
-      "sessions_lm": 0,
-      "adopted": false,
-      "first_seen": "2026-05"
-    },
-    "ARTI": {
-      "online": true,
-      "sessions_lm": 0,
-      "adopted": true,
-      "first_seen": "2026-05"
-    },
-    "ATTC": {
-      "online": true,
-      "sessions_lm": 268,
-      "adopted": true,
-      "first_seen": "2026-05"
-    },
-    "bgstrokeproject": {
-      "online": true,
-      "sessions_lm": 0,
-      "adopted": true,
-      "first_seen": "2026-05"
-    },
-    "BresciaUniversity": {
-      "online": false,
-      "sessions_lm": 0,
-      "adopted": false,
-      "first_seen": "2026-05"
-    },
-    "CamesRH": {
-      "online": true,
-      "sessions_lm": 0,
-      "adopted": false,
-      "first_seen": "2026-05"
-    },
-    "CapSim": {
-      "online": false,
-      "sessions_lm": 0,
-      "adopted": false,
-      "first_seen": "2026-05"
-    },
-    "CardioGE": {
-      "online": false,
-      "sessions_lm": 0,
-      "adopted": false,
-      "first_seen": "2026-05"
-    },
-    "CareSimulation": {
-      "online": true,
-      "sessions_lm": 80,
-      "adopted": true,
-      "first_seen": "2026-05"
-    },
-    "CentroSimulazioneTrento": {
-      "online": true,
-      "sessions_lm": 0,
-      "adopted": false,
-      "first_seen": "2026-05"
-    },
-    "CeriMed": {
-      "online": false,
-      "sessions_lm": 0,
-      "adopted": false,
-      "first_seen": "2026-05"
-    },
-    "Cesimmo": {
-      "online": true,
-      "sessions_lm": 0,
-      "adopted": false,
-      "first_seen": "2026-05"
-    },
-    "Cesius": {
-      "online": false,
-      "sessions_lm": 0,
-      "adopted": false,
-      "first_seen": "2026-05"
-    },
-    "CESU84": {
-      "online": false,
-      "sessions_lm": 0,
-      "adopted": false,
-      "first_seen": "2026-05"
-    },
-    "chest": {
-      "online": true,
-      "sessions_lm": 0,
-      "adopted": false,
-      "first_seen": "2026-05"
-    },
-    "ChirurgiaGeneraleBologna": {
-      "online": true,
-      "sessions_lm": 0,
-      "adopted": false,
-      "first_seen": "2026-05"
-    },
-    "Chirurgie-SZB": {
-      "online": true,
-      "sessions_lm": 14,
-      "adopted": true,
-      "first_seen": "2026-05"
-    },
-    "Choguyane": {
-      "online": false,
-      "sessions_lm": 0,
-      "adopted": false,
-      "first_seen": "2026-05"
-    },
-    "chu-amiens": {
-      "online": true,
-      "sessions_lm": 0,
-      "adopted": false,
-      "first_seen": "2026-05"
-    },
-    "chu-rouen": {
-      "online": false,
-      "sessions_lm": 0,
-      "adopted": false,
-      "first_seen": "2026-05"
-    },
-    "chu-st-etienne": {
-      "online": true,
-      "sessions_lm": 0,
-      "adopted": false,
-      "first_seen": "2026-05"
-    },
-    "Chuv": {
-      "online": false,
-      "sessions_lm": 0,
-      "adopted": false,
-      "first_seen": "2026-05"
-    },
     "Clarunis": {
       "online": true,
       "sessions_lm": 0,
@@ -191,7 +29,7 @@
     },
     "CMKP": {
       "online": true,
-      "sessions_lm": 12,
+      "sessions_lm": 1,
       "adopted": true,
       "first_seen": "2026-05"
     },
@@ -209,7 +47,7 @@
     },
     "cpo": {
       "online": true,
-      "sessions_lm": 19,
+      "sessions_lm": 29,
       "adopted": true,
       "first_seen": "2026-05"
     },
@@ -257,7 +95,7 @@
     },
     "ecoledechir": {
       "online": true,
-      "sessions_lm": 798,
+      "sessions_lm": 740,
       "adopted": true,
       "first_seen": "2026-05"
     },
@@ -317,7 +155,7 @@
     },
     "Gepromed": {
       "online": true,
-      "sessions_lm": 9,
+      "sessions_lm": 3,
       "adopted": true,
       "first_seen": "2026-05"
     },
@@ -329,7 +167,7 @@
     },
     "GESEA": {
       "online": true,
-      "sessions_lm": 322,
+      "sessions_lm": 353,
       "adopted": false,
       "first_seen": "2026-05"
     },
@@ -347,7 +185,7 @@
     },
     "GUMed": {
       "online": true,
-      "sessions_lm": 243,
+      "sessions_lm": 181,
       "adopted": true,
       "first_seen": "2026-05"
     },
@@ -359,7 +197,7 @@
     },
     "it-sims": {
       "online": true,
-      "sessions_lm": 51,
+      "sessions_lm": 147,
       "adopted": true,
       "first_seen": "2026-05"
     },
@@ -371,7 +209,7 @@
     },
     "KIKKHULLET": {
       "online": true,
-      "sessions_lm": 3,
+      "sessions_lm": 14,
       "adopted": true,
       "first_seen": "2026-05"
     },
@@ -383,13 +221,13 @@
     },
     "KSUri": {
       "online": true,
-      "sessions_lm": 11,
+      "sessions_lm": 0,
       "adopted": true,
       "first_seen": "2026-05"
     },
     "KSW": {
       "online": true,
-      "sessions_lm": 365,
+      "sessions_lm": 186,
       "adopted": true,
       "first_seen": "2026-05"
     },
@@ -431,7 +269,7 @@
     },
     "MDTAorticSimulation": {
       "online": true,
-      "sessions_lm": 117,
+      "sessions_lm": 112,
       "adopted": false,
       "first_seen": "2026-05"
     },
@@ -447,9 +285,15 @@
       "adopted": false,
       "first_seen": "2026-05"
     },
+    "Moniki": {
+      "online": true,
+      "sessions_lm": 0,
+      "adopted": false,
+      "first_seen": "2026-05"
+    },
     "MSR": {
       "online": true,
-      "sessions_lm": 12,
+      "sessions_lm": 16,
       "adopted": true,
       "first_seen": "2026-05"
     },
@@ -466,12 +310,6 @@
       "first_seen": "2026-05"
     },
     "NES": {
-      "online": true,
-      "sessions_lm": 0,
-      "adopted": false,
-      "first_seen": "2026-05"
-    },
-    "Moniki": {
       "online": true,
       "sessions_lm": 0,
       "adopted": false,
@@ -497,13 +335,13 @@
     },
     "NordSim": {
       "online": true,
-      "sessions_lm": 133,
+      "sessions_lm": 114,
       "adopted": true,
       "first_seen": "2026-05"
     },
     "NYKF": {
       "online": true,
-      "sessions_lm": 46,
+      "sessions_lm": 51,
       "adopted": true,
       "first_seen": "2026-05"
     },
@@ -569,7 +407,7 @@
     },
     "sim_sglmc": {
       "online": true,
-      "sessions_lm": 6,
+      "sessions_lm": 4,
       "adopted": true,
       "first_seen": "2026-05"
     },
@@ -605,7 +443,7 @@
     },
     "Simulation-Sante-Reims": {
       "online": true,
-      "sessions_lm": 41,
+      "sessions_lm": 27,
       "adopted": true,
       "first_seen": "2026-05"
     },
@@ -621,12 +459,6 @@
       "adopted": false,
       "first_seen": "2026-05"
     },
-    "spbniif": {
-      "online": false,
-      "sessions_lm": 0,
-      "adopted": false,
-      "first_seen": "2026-05"
-    },
     "svetaekaterina": {
       "online": true,
       "sessions_lm": 0,
@@ -635,6 +467,12 @@
     },
     "Theagenio-Thoracic": {
       "online": true,
+      "sessions_lm": 0,
+      "adopted": false,
+      "first_seen": "2026-05"
+    },
+    "spbniif": {
+      "online": false,
       "sessions_lm": 0,
       "adopted": false,
       "first_seen": "2026-05"
@@ -689,7 +527,7 @@
     },
     "Univ-bordeaux": {
       "online": true,
-      "sessions_lm": 111,
+      "sessions_lm": 77,
       "adopted": true,
       "first_seen": "2026-05"
     },
@@ -741,15 +579,279 @@
       "adopted": false,
       "first_seen": "2026-05"
     },
+    "1LFUK": {
+      "online": false,
+      "sessions_lm": 0,
+      "adopted": false,
+      "first_seen": "2026-05"
+    },
+    "1stOrthopedic": {
+      "online": true,
+      "sessions_lm": 569,
+      "adopted": true,
+      "first_seen": "2026-05"
+    },
+    "abslab": {
+      "online": true,
+      "sessions_lm": 0,
+      "adopted": false,
+      "first_seen": "2026-05"
+    },
+    "AGH": {
+      "online": false,
+      "sessions_lm": 0,
+      "adopted": false,
+      "first_seen": "2026-05"
+    },
+    "aphp-st-antoine": {
+      "online": true,
+      "sessions_lm": 0,
+      "adopted": false,
+      "first_seen": "2026-05"
+    },
+    "APSC": {
+      "online": true,
+      "sessions_lm": 0,
+      "adopted": false,
+      "first_seen": "2026-05"
+    },
+    "ARTI": {
+      "online": true,
+      "sessions_lm": 0,
+      "adopted": true,
+      "first_seen": "2026-05"
+    },
+    "ATTC": {
+      "online": true,
+      "sessions_lm": 260,
+      "adopted": true,
+      "first_seen": "2026-05"
+    },
+    "bgstrokeproject": {
+      "online": true,
+      "sessions_lm": 7,
+      "adopted": true,
+      "first_seen": "2026-05"
+    },
+    "BresciaUniversity": {
+      "online": false,
+      "sessions_lm": 0,
+      "adopted": false,
+      "first_seen": "2026-05"
+    },
+    "CamesRH": {
+      "online": true,
+      "sessions_lm": 0,
+      "adopted": false,
+      "first_seen": "2026-05"
+    },
+    "CapSim": {
+      "online": false,
+      "sessions_lm": 0,
+      "adopted": false,
+      "first_seen": "2026-05"
+    },
+    "CardioGE": {
+      "online": false,
+      "sessions_lm": 0,
+      "adopted": false,
+      "first_seen": "2026-05"
+    },
+    "CareSimulation": {
+      "online": true,
+      "sessions_lm": 69,
+      "adopted": true,
+      "first_seen": "2026-05"
+    },
+    "CentroSimulazioneTrento": {
+      "online": true,
+      "sessions_lm": 0,
+      "adopted": false,
+      "first_seen": "2026-05"
+    },
+    "CeriMed": {
+      "online": false,
+      "sessions_lm": 0,
+      "adopted": false,
+      "first_seen": "2026-05"
+    },
+    "Cesimmo": {
+      "online": true,
+      "sessions_lm": 0,
+      "adopted": false,
+      "first_seen": "2026-05"
+    },
+    "Cesius": {
+      "online": false,
+      "sessions_lm": 0,
+      "adopted": false,
+      "first_seen": "2026-05"
+    },
+    "CESU84": {
+      "online": false,
+      "sessions_lm": 0,
+      "adopted": false,
+      "first_seen": "2026-05"
+    },
+    "chest": {
+      "online": true,
+      "sessions_lm": 0,
+      "adopted": false,
+      "first_seen": "2026-05"
+    },
+    "ChirurgiaGeneraleBologna": {
+      "online": true,
+      "sessions_lm": 0,
+      "adopted": false,
+      "first_seen": "2026-05"
+    },
+    "Chirurgie-SZB": {
+      "online": true,
+      "sessions_lm": 0,
+      "adopted": true,
+      "first_seen": "2026-05"
+    },
+    "Choguyane": {
+      "online": false,
+      "sessions_lm": 0,
+      "adopted": false,
+      "first_seen": "2026-05"
+    },
+    "chu-amiens": {
+      "online": true,
+      "sessions_lm": 0,
+      "adopted": false,
+      "first_seen": "2026-05"
+    },
+    "chu-rouen": {
+      "online": false,
+      "sessions_lm": 0,
+      "adopted": false,
+      "first_seen": "2026-05"
+    },
+    "chu-st-etienne": {
+      "online": true,
+      "sessions_lm": 0,
+      "adopted": false,
+      "first_seen": "2026-05"
+    },
+    "Chuv": {
+      "online": false,
+      "sessions_lm": 0,
+      "adopted": false,
+      "first_seen": "2026-05"
+    },
+    "Orizonti": {
+      "online": false,
+      "sessions_lm": 0,
+      "adopted": false,
+      "first_seen": "2026-05"
+    },
+    "promin": {
+      "online": true,
+      "sessions_lm": 247,
+      "adopted": true,
+      "first_seen": "2026-05"
+    },
+    "Santacasabahia": {
+      "online": true,
+      "sessions_lm": 719,
+      "adopted": true,
+      "first_seen": "2026-05"
+    },
+    "RealPortugues": {
+      "online": true,
+      "sessions_lm": 750,
+      "adopted": true,
+      "first_seen": "2026-05"
+    },
+    "SantaCasaPoa": {
+      "online": true,
+      "sessions_lm": 2933,
+      "adopted": true,
+      "first_seen": "2026-05"
+    },
+    "SimMedEcuador": {
+      "online": false,
+      "sessions_lm": 0,
+      "adopted": false,
+      "first_seen": "2026-05"
+    },
+    "SimULibreBarranquilla": {
+      "online": true,
+      "sessions_lm": 0,
+      "adopted": false,
+      "first_seen": "2026-05"
+    },
+    "SJFUniversity": {
+      "online": false,
+      "sessions_lm": 0,
+      "adopted": false,
+      "first_seen": "2026-05"
+    },
+    "ucsur": {
+      "online": true,
+      "sessions_lm": 7,
+      "adopted": true,
+      "first_seen": "2026-05"
+    },
+    "UFMG": {
+      "online": false,
+      "sessions_lm": 0,
+      "adopted": false,
+      "first_seen": "2026-05"
+    },
+    "UFN": {
+      "online": true,
+      "sessions_lm": 0,
+      "adopted": true,
+      "first_seen": "2026-05"
+    },
+    "UM-JMH": {
+      "online": false,
+      "sessions_lm": 0,
+      "adopted": false,
+      "first_seen": "2026-05"
+    },
+    "Unespbotucatu": {
+      "online": true,
+      "sessions_lm": 52,
+      "adopted": true,
+      "first_seen": "2026-05"
+    },
+    "UniEduk": {
+      "online": false,
+      "sessions_lm": 0,
+      "adopted": false,
+      "first_seen": "2026-05"
+    },
+    "UnimedNordesteRS": {
+      "online": true,
+      "sessions_lm": 0,
+      "adopted": true,
+      "first_seen": "2026-05"
+    },
+    "unimedserragauchars": {
+      "online": true,
+      "sessions_lm": 2239,
+      "adopted": true,
+      "first_seen": "2026-05"
+    },
+    "Urousp": {
+      "online": true,
+      "sessions_lm": 224,
+      "adopted": true,
+      "first_seen": "2026-05"
+    },
     "9Julho": {
       "online": true,
-      "sessions_lm": 919,
+      "sessions_lm": 2384,
       "adopted": true,
       "first_seen": "2026-05"
     },
     "accamargo": {
       "online": true,
-      "sessions_lm": 0,
+      "sessions_lm": 1,
       "adopted": true,
       "first_seen": "2026-05"
     },
@@ -767,7 +869,7 @@
     },
     "chujoinville": {
       "online": true,
-      "sessions_lm": 259,
+      "sessions_lm": 546,
       "adopted": true,
       "first_seen": "2026-05"
     },
@@ -785,7 +887,7 @@
     },
     "Endocompany": {
       "online": true,
-      "sessions_lm": 3905,
+      "sessions_lm": 2741,
       "adopted": false,
       "first_seen": "2026-05"
     },
@@ -815,13 +917,13 @@
     },
     "HCPA": {
       "online": true,
-      "sessions_lm": 0,
+      "sessions_lm": 40,
       "adopted": true,
       "first_seen": "2026-05"
     },
     "HIAE": {
       "online": true,
-      "sessions_lm": 4214,
+      "sessions_lm": 6798,
       "adopted": true,
       "first_seen": "2026-05"
     },
@@ -839,13 +941,13 @@
     },
     "HSL": {
       "online": true,
-      "sessions_lm": 351,
+      "sessions_lm": 435,
       "adopted": true,
       "first_seen": "2026-05"
     },
     "institutodorrj": {
       "online": true,
-      "sessions_lm": 390,
+      "sessions_lm": 233,
       "adopted": true,
       "first_seen": "2026-05"
     },
@@ -863,13 +965,13 @@
     },
     "medicinaufg": {
       "online": true,
-      "sessions_lm": 43,
+      "sessions_lm": 28,
       "adopted": false,
       "first_seen": "2026-05"
     },
     "moinhosdevento": {
       "online": true,
-      "sessions_lm": 766,
+      "sessions_lm": 949,
       "adopted": false,
       "first_seen": "2026-05"
     },
@@ -879,111 +981,9 @@
       "adopted": true,
       "first_seen": "2026-05"
     },
-    "Orizonti": {
-      "online": false,
-      "sessions_lm": 0,
-      "adopted": false,
-      "first_seen": "2026-05"
-    },
-    "promin": {
-      "online": true,
-      "sessions_lm": 271,
-      "adopted": true,
-      "first_seen": "2026-05"
-    },
-    "RealPortugues": {
-      "online": true,
-      "sessions_lm": 1048,
-      "adopted": true,
-      "first_seen": "2026-05"
-    },
-    "Santacasabahia": {
-      "online": true,
-      "sessions_lm": 1114,
-      "adopted": true,
-      "first_seen": "2026-05"
-    },
-    "SantaCasaPoa": {
-      "online": true,
-      "sessions_lm": 1814,
-      "adopted": true,
-      "first_seen": "2026-05"
-    },
-    "SimMedEcuador": {
-      "online": false,
-      "sessions_lm": 0,
-      "adopted": false,
-      "first_seen": "2026-05"
-    },
-    "SimULibreBarranquilla": {
-      "online": true,
-      "sessions_lm": 0,
-      "adopted": false,
-      "first_seen": "2026-05"
-    },
-    "SJFUniversity": {
-      "online": false,
-      "sessions_lm": 0,
-      "adopted": false,
-      "first_seen": "2026-05"
-    },
-    "ucsur": {
-      "online": true,
-      "sessions_lm": 0,
-      "adopted": false,
-      "first_seen": "2026-05"
-    },
-    "UFMG": {
-      "online": false,
-      "sessions_lm": 0,
-      "adopted": false,
-      "first_seen": "2026-05"
-    },
-    "UFN": {
-      "online": true,
-      "sessions_lm": 0,
-      "adopted": true,
-      "first_seen": "2026-05"
-    },
-    "UM-JMH": {
-      "online": false,
-      "sessions_lm": 0,
-      "adopted": false,
-      "first_seen": "2026-05"
-    },
-    "Unespbotucatu": {
-      "online": true,
-      "sessions_lm": 34,
-      "adopted": true,
-      "first_seen": "2026-05"
-    },
-    "UniEduk": {
-      "online": false,
-      "sessions_lm": 0,
-      "adopted": false,
-      "first_seen": "2026-05"
-    },
-    "UnimedNordesteRS": {
-      "online": true,
-      "sessions_lm": 0,
-      "adopted": true,
-      "first_seen": "2026-05"
-    },
-    "unimedserragauchars": {
-      "online": true,
-      "sessions_lm": 2031,
-      "adopted": true,
-      "first_seen": "2026-05"
-    },
-    "Urousp": {
-      "online": true,
-      "sessions_lm": 249,
-      "adopted": true,
-      "first_seen": "2026-05"
-    },
     "ACSonographySims": {
       "online": true,
-      "sessions_lm": 1,
+      "sessions_lm": 0,
       "adopted": true,
       "first_seen": "2026-05"
     },
@@ -1013,25 +1013,25 @@
     },
     "Baystate": {
       "online": true,
-      "sessions_lm": 88,
+      "sessions_lm": 66,
       "adopted": true,
       "first_seen": "2026-05"
     },
     "BCMSim": {
       "online": true,
-      "sessions_lm": 3,
+      "sessions_lm": 0,
       "adopted": true,
       "first_seen": "2026-05"
     },
     "Beaumont": {
       "online": true,
-      "sessions_lm": 21,
+      "sessions_lm": 30,
       "adopted": true,
       "first_seen": "2026-05"
     },
     "BHSFEC": {
       "online": true,
-      "sessions_lm": 40,
+      "sessions_lm": 63,
       "adopted": true,
       "first_seen": "2026-05"
     },
@@ -1055,7 +1055,7 @@
     },
     "Carle": {
       "online": true,
-      "sessions_lm": 6,
+      "sessions_lm": 13,
       "adopted": true,
       "first_seen": "2026-05"
     },
@@ -1067,13 +1067,13 @@
     },
     "CCF": {
       "online": true,
-      "sessions_lm": 30,
+      "sessions_lm": 33,
       "adopted": true,
       "first_seen": "2026-05"
     },
     "CCFFlorida": {
       "online": true,
-      "sessions_lm": 0,
+      "sessions_lm": 4,
       "adopted": true,
       "first_seen": "2026-05"
     },
@@ -1085,7 +1085,7 @@
     },
     "CFCC": {
       "online": true,
-      "sessions_lm": 69,
+      "sessions_lm": 99,
       "adopted": true,
       "first_seen": "2026-05"
     },
@@ -1097,7 +1097,7 @@
     },
     "CHW": {
       "online": true,
-      "sessions_lm": 59,
+      "sessions_lm": 63,
       "adopted": true,
       "first_seen": "2026-05"
     },
@@ -1115,8 +1115,8 @@
     },
     "ColumbiaSimCenter": {
       "online": true,
-      "sessions_lm": 0,
-      "adopted": false,
+      "sessions_lm": 2,
+      "adopted": true,
       "first_seen": "2026-05"
     },
     "Cooper2": {
@@ -1169,13 +1169,13 @@
     },
     "ECU": {
       "online": true,
-      "sessions_lm": 184,
+      "sessions_lm": 177,
       "adopted": true,
       "first_seen": "2026-05"
     },
     "ECUNA": {
       "online": true,
-      "sessions_lm": 0,
+      "sessions_lm": 7,
       "adopted": true,
       "first_seen": "2026-05"
     },
@@ -1223,7 +1223,7 @@
     },
     "FES2": {
       "online": true,
-      "sessions_lm": 1489,
+      "sessions_lm": 1735,
       "adopted": false,
       "first_seen": "2026-05"
     },
@@ -1253,7 +1253,7 @@
     },
     "Guthrie": {
       "online": true,
-      "sessions_lm": 9,
+      "sessions_lm": 19,
       "adopted": true,
       "first_seen": "2026-05"
     },
@@ -1271,7 +1271,7 @@
     },
     "HFH": {
       "online": true,
-      "sessions_lm": 40,
+      "sessions_lm": 42,
       "adopted": true,
       "first_seen": "2026-05"
     },
@@ -1319,13 +1319,13 @@
     },
     "JH": {
       "online": true,
-      "sessions_lm": 5,
+      "sessions_lm": 6,
       "adopted": true,
       "first_seen": "2026-05"
     },
     "JUMP": {
       "online": true,
-      "sessions_lm": 42,
+      "sessions_lm": 41,
       "adopted": true,
       "first_seen": "2026-05"
     },
@@ -1355,7 +1355,7 @@
     },
     "LSUHS": {
       "online": true,
-      "sessions_lm": 8,
+      "sessions_lm": 23,
       "adopted": true,
       "first_seen": "2026-05"
     },
@@ -1373,7 +1373,7 @@
     },
     "LVHN": {
       "online": true,
-      "sessions_lm": 23,
+      "sessions_lm": 83,
       "adopted": true,
       "first_seen": "2026-05"
     },
@@ -1457,13 +1457,13 @@
     },
     "MHSim": {
       "online": true,
-      "sessions_lm": 83,
+      "sessions_lm": 37,
       "adopted": true,
       "first_seen": "2026-05"
     },
     "MSM": {
       "online": true,
-      "sessions_lm": 84,
+      "sessions_lm": 193,
       "adopted": true,
       "first_seen": "2026-05"
     },
@@ -1505,13 +1505,13 @@
     },
     "NorthWell": {
       "online": true,
-      "sessions_lm": 8,
+      "sessions_lm": 14,
       "adopted": true,
       "first_seen": "2026-05"
     },
     "NW": {
       "online": true,
-      "sessions_lm": 1,
+      "sessions_lm": 0,
       "adopted": true,
       "first_seen": "2026-05"
     },
@@ -1529,7 +1529,7 @@
     },
     "OKState": {
       "online": true,
-      "sessions_lm": 68,
+      "sessions_lm": 31,
       "adopted": true,
       "first_seen": "2026-05"
     },
@@ -1541,7 +1541,7 @@
     },
     "PHUSCsurgery": {
       "online": true,
-      "sessions_lm": 34,
+      "sessions_lm": 18,
       "adopted": true,
       "first_seen": "2026-05"
     },
@@ -1577,7 +1577,7 @@
     },
     "RUSH": {
       "online": true,
-      "sessions_lm": 11,
+      "sessions_lm": 24,
       "adopted": true,
       "first_seen": "2026-05"
     },
@@ -1589,7 +1589,7 @@
     },
     "SanfordhealthUsd": {
       "online": true,
-      "sessions_lm": 2,
+      "sessions_lm": 6,
       "adopted": true,
       "first_seen": "2026-05"
     },
@@ -1607,7 +1607,7 @@
     },
     "scnash": {
       "online": true,
-      "sessions_lm": 2,
+      "sessions_lm": 0,
       "adopted": true,
       "first_seen": "2026-05"
     },
@@ -1619,7 +1619,7 @@
     },
     "SeegerSimulation": {
       "online": true,
-      "sessions_lm": 118,
+      "sessions_lm": 98,
       "adopted": true,
       "first_seen": "2026-05"
     },
@@ -1631,13 +1631,13 @@
     },
     "Simet": {
       "online": true,
-      "sessions_lm": 132,
+      "sessions_lm": 109,
       "adopted": true,
       "first_seen": "2026-05"
     },
     "SJMHS": {
       "online": true,
-      "sessions_lm": 53,
+      "sessions_lm": 33,
       "adopted": true,
       "first_seen": "2026-05"
     },
@@ -1667,7 +1667,7 @@
     },
     "Stanford": {
       "online": true,
-      "sessions_lm": 82,
+      "sessions_lm": 67,
       "adopted": true,
       "first_seen": "2026-05"
     },
@@ -1757,7 +1757,7 @@
     },
     "UIOWA": {
       "online": true,
-      "sessions_lm": 74,
+      "sessions_lm": 40,
       "adopted": true,
       "first_seen": "2026-05"
     },
@@ -1769,25 +1769,25 @@
     },
     "UL": {
       "online": true,
-      "sessions_lm": 1293,
+      "sessions_lm": 1867,
       "adopted": true,
       "first_seen": "2026-05"
     },
     "UMC": {
       "online": true,
-      "sessions_lm": 0,
+      "sessions_lm": 13,
       "adopted": true,
       "first_seen": "2026-05"
     },
     "UMCSC": {
       "online": true,
-      "sessions_lm": 211,
+      "sessions_lm": 303,
       "adopted": true,
       "first_seen": "2026-05"
     },
     "USASimulation": {
       "online": true,
-      "sessions_lm": 23,
+      "sessions_lm": 14,
       "adopted": true,
       "first_seen": "2026-05"
     },
@@ -1805,7 +1805,7 @@
     },
     "UTMB": {
       "online": true,
-      "sessions_lm": 32,
+      "sessions_lm": 1,
       "adopted": true,
       "first_seen": "2026-05"
     },
@@ -1835,7 +1835,7 @@
     },
     "UWCSP": {
       "online": true,
-      "sessions_lm": 46,
+      "sessions_lm": 57,
       "adopted": true,
       "first_seen": "2026-05"
     },
@@ -1859,7 +1859,7 @@
     },
     "VandaliaIHE": {
       "online": true,
-      "sessions_lm": 48,
+      "sessions_lm": 31,
       "adopted": true,
       "first_seen": "2026-05"
     },
@@ -1883,7 +1883,7 @@
     },
     "WMed": {
       "online": true,
-      "sessions_lm": 36,
+      "sessions_lm": 0,
       "adopted": true,
       "first_seen": "2026-05"
     },
