@@ -28,17 +28,29 @@ jobs:
         run: npm install -g wrangler
 
       - name: Deploy Cloudflare Worker
+        continue-on-error: true
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
-        run: wrangler deploy
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "CF_API_TOKEN not set — skipping Cloudflare Worker deploy"
+            exit 0
+          fi
+          wrangler deploy
 
       - name: Set Anthropic API Key as Cloudflare secret
+        continue-on-error: true
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           ANTHROPIC_API_KEY: ${{ secrets.ML_CLOUD_DASHBOARD }}
-        run: echo "$ANTHROPIC_API_KEY" | wrangler secret put ANTHROPIC_API_KEY
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "Secrets not set — skipping Cloudflare secret update"
+            exit 0
+          fi
+          echo "$ANTHROPIC_API_KEY" | wrangler secret put ANTHROPIC_API_KEY
 
       - name: Deploy to master
         run: |
